@@ -38,7 +38,13 @@ final class PwaTemplate {
             stringFields(image, path, "label", "form_factor", "platform");
         });
         objectArray(manifest, "", "shortcuts", (shortcut, path) -> {
-            stringFields(shortcut, path, "name", "short_name", "description", "url");
+            for (String key : new String[]{"name", "url"}) {
+                if (!shortcut.has(key)) {
+                    throw new IllegalArgumentException("Missing required manifest template field '" + path + key + "': expected string");
+                }
+                requireString(shortcut.get(key), path + key);
+            }
+            stringFields(shortcut, path, "short_name", "description");
             objectArray(shortcut, path, "icons", PwaTemplate::imageFields);
         });
         objectArray(manifest, "", "related_applications", (app, path) -> stringFields(app, path, "platform", "id", "url"));

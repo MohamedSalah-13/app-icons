@@ -222,6 +222,73 @@ class PackagingIT {
     }
 
     @Test
+    void projectConfigSharesAllGenerationOptionsWithCheckAndCleanup() throws Exception {
+        String jar = System.getProperty("cliJar");
+        Path project = Files.createDirectories(folder.resolve("app/config"));
+        Path art = Files.createDirectory(project.resolveSibling("art"));
+        Files.writeString(art.resolve("logo.svg"), SVG);
+        Files.writeString(art.resolve("front.svg"), SVG.replace("#ff0000", "#0000ff"));
+        Files.writeString(art.resolve("mono.svg"), SVG.replace("#ff0000", "#00ff00"));
+        Files.writeString(project.resolve("base.json"), "{\"name\":\"From file\"}");
+        String settings = """
+                {
+                  "input": "../art/logo.svg", "output": "../generated icons",
+                  "pwa": true, "android": true, "preview": true, "background-color": "#123456",
+                  "manifest-template": "base.json", "foreground": "../art/front.svg", "monochrome": "../art/mono.svg"
+                }
+                """;
+        Path config = Files.writeString(project.resolve("icons.json"), settings);
+        String name = "app/config/icons.json";
+        Path out = folder.resolve("app/generated icons");
+        run(0, "java", "-jar", jar, "--config", name);
+        assertTrue(Files.readString(out.resolve("manifest.webmanifest")).contains("From file"));
+        assertTrue(Files.exists(out.resolve("preview.html")));
+        run(0, "java", "-jar", jar, "--check", "--config", name);
+        run(0, "java", "-jar", jar, "--check", "--pwa", "--android", "--preview", "--background-color", "#123456",
+                "--manifest-template", "app/config/base.json", "--foreground", "app/art/front.svg",
+                "--monochrome", "app/art/mono.svg", "app/art/logo.svg", "app/generated icons");
+        Files.writeString(config, settings.replace("\"preview\": true", "\"preview\": false"));
+        String report = run(1, "java", "-jar", jar, "--config", name, "--check");
+        assertTrue(report.contains("STALE " + out.resolve("preview.html")), report);
+        assertTrue(Files.exists(out.resolve("preview.html")));
+        run(0, "java", "-jar", jar, "--clean", "--config", name);
+        assertFalse(Files.exists(out.resolve("preview.html")));
+        run(0, "java", "-jar", jar, "--config", name, "--check");
+    }
+
+    @Test
+    void projectConfigErrorsAndSourceConflictsLeaveOutputsAlone() throws Exception {
+        String jar = System.getProperty("cliJar");
+        Files.writeString(folder.resolve("logo.svg"), SVG);
+        String config = "{\"input\":\"logo.svg\",\"output\":\".\",\"pwa\":true}";
+        Path source = Files.writeString(folder.resolve("manifest.webmanifest"), config);
+        String error = run(1, "java", "-jar", jar, "--config", source.toString());
+        assertTrue(error.contains("conflicts with input file") && error.contains(source.toString()), error);
+        assertEquals(error, run(1, "java", "-jar", jar, "--config", source.toString(), "--check"));
+        assertEquals(config, Files.readString(source));
+        assertFalse(Files.exists(folder.resolve("icon-192.png")));
+        run(2, "java", "-jar", jar, "--config", source.toString(), "--android");
+        Files.writeString(source, "{\"input\":\"logo.svg\",\"output\":\"out\",\"foreground\":\"logo.svg\"}");
+        assertTrue(run(2, "java", "-jar", jar, "--config", source.toString()).contains("--foreground requires --android"));
+        assertFalse(Files.exists(folder.resolve("out")));
+    }
+
+    @Test
+    void missingShortcutFieldsIdentifyTheItemInGenerationAndCheck() throws Exception {
+        String jar = System.getProperty("cliJar");
+        Files.writeString(folder.resolve("logo.svg"), SVG);
+        for (String key : List.of("name", "url")) {
+            String item = key.equals("name") ? "{\"url\":\"./next\"}" : "{\"name\":\"Next\"}";
+            Files.writeString(folder.resolve("template.json"),
+                    "{\"shortcuts\":[{\"name\":\"Home\",\"url\":\"./\"}," + item + "]}");
+            String error = run(1, "java", "-jar", jar, "--pwa", "--manifest-template", "template.json", "logo.svg", "out");
+            assertTrue(error.contains("Missing required manifest template field 'shortcuts[1]." + key + "'"), error);
+            assertEquals(error, run(1, "java", "-jar", jar, "--check", "--pwa", "--manifest-template", "template.json", "logo.svg", "out"));
+            assertFalse(Files.exists(folder.resolve("out")));
+        }
+    }
+
+    @Test
     void templateAndBackgroundAreIndependentlyOptional() throws Exception {
         String jar = System.getProperty("cliJar");
         Files.writeString(folder.resolve("logo.svg"), SVG);

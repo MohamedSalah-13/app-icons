@@ -15,10 +15,10 @@ class PwaTemplateTest {
             {"display":false}                                 | display                   | string
             {"background_color":{}}                           | background_color          | string
             {"shortcuts":"inbox"}                             | shortcuts                 | array
-            {"shortcuts":[{},null]}                           | shortcuts[1]              | object
-            {"shortcuts":[{"url":42}]}                        | shortcuts[0].url          | string
-            {"shortcuts":[{"icons":{}}]}                      | shortcuts[0].icons        | array
-            {"shortcuts":[{"icons":[{"src":false}]}]}         | shortcuts[0].icons[0].src | string
+            {"shortcuts":[{"name":"A","url":"./a"},null]}     | shortcuts[1]              | object
+            {"shortcuts":[{"name":"A","url":42}]}             | shortcuts[0].url          | string
+            {"shortcuts":[{"name":"A","url":"./a","icons":{}}]} | shortcuts[0].icons      | array
+            {"shortcuts":[{"name":"A","url":"./a","icons":[{"src":false}]}]} | shortcuts[0].icons[0].src | string
             {"icons":false}                                   | icons                     | array
             {"icons":[{"sizes":[] }]}                         | icons[0].sizes            | string
             {"screenshots":[{"label":false}]}                 | screenshots[0].label      | string

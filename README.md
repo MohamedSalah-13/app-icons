@@ -106,6 +106,8 @@ java -jar app-icons-0.10.6-cli.jar --check --pwa --manifest-template config/app.
 مثلًا، يتوقع `name` و`start_url` نصًا، ويتوقع `shortcuts` مصفوفة من الكائنات. إذا كانت قيمة
 `url` في أول اختصار رقمًا، يفشل الأمر بكود `1` وتذكر الرسالة `shortcuts[0].url` والنوع المتوقع `string`.
 تُحفظ الحقول المخصصة بقيمها، حتى داخل الاختصارات وأيقوناتها.
+في البناء من `main` بعد `v0.10.6`، يلزم وجود الحقلين النصيّين `name` و`url` في كل اختصار.
+إذا غاب رابط الاختصار الثاني مثلًا، يذكر الخطأ `shortcuts[1].url` في التوليد والفحص.
 
 يقبل `--background-color` لونًا معتمًا بصيغة `#RRGGBB` لخلفية أيقونات maskable وApple touch.
 اللون الافتراضي أبيض، وتحتفظ الأيقونات العادية بالشفافية الأصلية. إذا حدّد القالب `background_color`
@@ -128,6 +130,35 @@ java -jar app-icons-0.10.6-cli.jar --preview logo.svg output
 الخلفية بقصّ دائري ومربّع مستدير. تقدر تظهر أو تخفي دائرة المنطقة الآمنة بقطر 66dp من الصفحة.
 استخدم نفس خيارات `--foreground` والخلفية مع `--check` لفحص موارد Android والمعاينة معًا.
 عند الجمع مع `--pwa`، تظهر أيقونات Android والويب في صفحة واحدة.
+
+### إعدادات المشروع من ملف JSON
+
+يدعم البناء من `main` بعد `v0.10.6` الخيار `--config`. احفظ الإعدادات في Git، مثلًا في
+`config/icons.json`. المسارات النسبية الخمسة (`input` و`output` و`foreground` و`monochrome`
+و`manifest-template`) تبدأ من مجلد ملف الإعدادات. تظل مراجع الصور داخل كل SVG نسبية لمجلد الرسم نفسه.
+
+```json
+{
+  "input": "../art/logo.svg",
+  "output": "../public/icons",
+  "pwa": true,
+  "preview": true,
+  "manifest-template": "base.webmanifest",
+  "background-color": "#17324d"
+}
+```
+
+ابنِ الملف المحلي باستخدام `mvn verify`، ثم استخدم نفس الإعدادات للتوليد والفحص والتنظيف.
+
+```shell
+java -jar target/app-icons-0.10.6-cli.jar --config config/icons.json
+java -jar target/app-icons-0.10.6-cli.jar --check --config config/icons.json
+java -jar target/app-icons-0.10.6-cli.jar --clean --config config/icons.json
+```
+
+الحقلان `input` و`output` مطلوبان. تقبل `pwa` و`android` و`preview` قيمًا منطقية وافتراضها
+`false`. تستخدم خيارات اللون والقالب وطبقات Android نفس شروط سطر الأوامر وقيمه الافتراضية.
+مع `--config` توضع خيارات التوليد داخل الملف، وتختار `--check` أو `--clean` وقت التشغيل.
 
 ### فحص الملفات في CI
 

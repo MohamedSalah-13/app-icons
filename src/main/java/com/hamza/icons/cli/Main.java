@@ -19,7 +19,8 @@ import java.util.Set;
 public final class Main {
     private static final String USAGE = "Usage: java -jar app-icons-<version>-cli.jar [--check | --clean] [--preview] "
             + "[--android [--foreground <file.svg>] [--monochrome <file.svg>]] [--pwa [--manifest-template <file>]] "
-            + "[--background-color <#RRGGBB>] <input.svg> <output-directory>";
+            + "[--background-color <#RRGGBB>] <input.svg> <output-directory>\n"
+            + "   or: java -jar app-icons-<version>-cli.jar [--check | --clean] --config <project.json>";
 
     private Main() {
     }
@@ -45,6 +46,7 @@ public final class Main {
             System.out.println("--check compares expected files without writing. Exit 0 for a match, 1 for differences or errors.");
             System.out.println("--check also reports STALE files from earlier generations.");
             System.out.println("--clean generates the selected outputs and removes unchanged, previously generated stale files.");
+            System.out.println("--config reads input, output and generation options from JSON. Paths are relative to the config file.");
             return 0;
         }
         Options options;
@@ -54,6 +56,9 @@ public final class Main {
             System.err.println(e.getMessage());
             System.err.println(USAGE);
             return 2;
+        } catch (IOException e) {
+            System.err.println("app-icons: " + e.getMessage());
+            return 1;
         }
         try {
             Path input = options.input();
@@ -61,6 +66,9 @@ public final class Main {
             // ImageIO would otherwise write a temporary cache while discovering linked images.
             ImageIO.setUseCache(false);
             Set<Path> inputs = new LinkedHashSet<>();
+            if (options.config() != null) {
+                inputs.add(options.config());
+            }
             IconDrawing drawing = SvgDrawing.of(input, inputs::add);
             IconDrawing foreground = options.foreground() == null ? drawing : SvgDrawing.of(options.foreground(), inputs::add);
             IconDrawing monochrome = options.monochrome() == null ? null : SvgDrawing.of(options.monochrome(), inputs::add);
@@ -124,8 +132,30 @@ public final class Main {
     }
 
     private record Options(Path input, Path output, boolean pwa, boolean check, boolean clean, boolean preview,
-                           boolean android, Path foreground, Path monochrome, Path template, Color background) {
-        static Options parse(String[] args) {
+                           boolean android, Path foreground, Path monochrome, Path template, Color background, Path config) {
+        static Options parse(String[] args) throws IOException {
+            List<String> invocation = List.of(args);
+            int index = invocation.indexOf("--config");
+            if (index < 0) {
+                return parseOptions(args, null);
+            }
+            Path config = Path.of(value(args, index + 1, "--config"));
+            List<String> modes = new ArrayList<>(invocation);
+            modes.subList(index, index + 2).clear();
+            for (String mode : modes) {
+                if (!mode.equals("--check") && !mode.equals("--clean")) {
+                    throw new IllegalArgumentException("With --config, specify generation options in the file. Unexpected argument: " + mode);
+                }
+            }
+            try {
+                modes.addAll(ProjectConfig.arguments(config));
+                return parseOptions(modes.toArray(String[]::new), config);
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException("Invalid project config " + config + ": " + e.getMessage(), e);
+            }
+        }
+
+        private static Options parseOptions(String[] args, Path config) {
             List<String> paths = new ArrayList<>(2);
             Set<String> flags = new HashSet<>();
             Path template = null;
@@ -178,7 +208,7 @@ public final class Main {
                 throw new IllegalArgumentException("Expected the SVG path and output directory");
             }
             return new Options(Path.of(paths.get(0)), Path.of(paths.get(1)), pwa, flags.contains("--check"), flags.contains("--clean"), preview,
-                    android, foreground, monochrome, template, background);
+                    android, foreground, monochrome, template, background, config);
         }
 
         private static String value(String[] args, int index, String option) {
