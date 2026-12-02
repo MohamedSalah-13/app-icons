@@ -12,13 +12,13 @@
 
 ## تحويل SVG من سطر الأوامر
 
-نزّل [ملف CLI للإصدار v0.10.6](https://github.com/MohamedSalah-13/app-icons/releases/download/v0.10.6/app-icons-0.10.6-cli.jar)، ثم شغّله باستخدام Java 21 فأحدث:
+نزّل [ملف CLI للإصدار v0.10.7](https://github.com/MohamedSalah-13/app-icons/releases/download/v0.10.7/app-icons-0.10.7-cli.jar)، ثم شغّله باستخدام Java 21 فأحدث:
 
 ```shell
-java -jar app-icons-0.10.6-cli.jar logo.svg output
+java -jar app-icons-0.10.7-cli.jar logo.svg output
 ```
 
-للبناء من المصدر، شغّل `mvn verify` من جذر المشروع. ستجد الملف في `target/app-icons-0.10.6-cli.jar`.
+للبناء من المصدر، شغّل `mvn verify` من جذر المشروع. ستجد الملف في `target/app-icons-0.10.7-cli.jar`.
 
 يحمل ملف الـCLI مكتبة JSVG معه. ينشئ الأمر داخل `output` ملفّي `app.ico` و`app.icns`،
 وصورة `app.png` بمقاس 512، وسبع صور داخل `png/` بأسماء مثل `icon-16.png` و`icon-256.png`.
@@ -36,8 +36,8 @@ java -jar app-icons-0.10.6-cli.jar logo.svg output
 بعد تنزيل ملف الـCLI، مرّر مجلد موارد Android نفسه كمجلد الإخراج:
 
 ```shell
-java -jar app-icons-0.10.6-cli.jar --android --foreground mark.svg --background-color "#17324d" logo.svg app/src/main/res
-java -jar app-icons-0.10.6-cli.jar --check --android --foreground mark.svg --background-color "#17324d" logo.svg app/src/main/res
+java -jar app-icons-0.10.7-cli.jar --android --foreground mark.svg --background-color "#17324d" logo.svg app/src/main/res
+java -jar app-icons-0.10.7-cli.jar --check --android --foreground mark.svg --background-color "#17324d" logo.svg app/src/main/res
 ```
 
 يرسم `logo.svg` الأيقونة العادية في خمس كثافات من `mdpi` إلى `xxxhdpi`. يرسم `mark.svg` الطبقة الأمامية
@@ -61,7 +61,7 @@ java -jar app-icons-0.10.6-cli.jar --check --android --foreground mark.svg --bac
 بعد تنزيل ملف الـCLI، شغّل الأمر التالي لتوليد أيقونات الويب وملف الـmanifest في مجلد النشر.
 
 ```shell
-java -jar app-icons-0.10.6-cli.jar --pwa "My App.svg" public
+java -jar app-icons-0.10.7-cli.jar --pwa "My App.svg" public
 ```
 
 | المخرجات داخل `public` | الاستخدام |
@@ -94,8 +94,8 @@ java -jar app-icons-0.10.6-cli.jar --pwa "My App.svg" public
 ```
 
 ```shell
-java -jar app-icons-0.10.6-cli.jar --pwa --manifest-template config/app.webmanifest --background-color "#17324d" logo.svg public
-java -jar app-icons-0.10.6-cli.jar --check --pwa --manifest-template config/app.webmanifest --background-color "#17324d" logo.svg public
+java -jar app-icons-0.10.7-cli.jar --pwa --manifest-template config/app.webmanifest --background-color "#17324d" logo.svg public
+java -jar app-icons-0.10.7-cli.jar --check --pwa --manifest-template config/app.webmanifest --background-color "#17324d" logo.svg public
 ```
 
 احتفظ بالقالب كملف مصدر مستقل عن المخرجات. يستبدل المولّد مصفوفة `icons` في المستوى الأعلى، ويحافظ على بقية
@@ -106,7 +106,7 @@ java -jar app-icons-0.10.6-cli.jar --check --pwa --manifest-template config/app.
 مثلًا، يتوقع `name` و`start_url` نصًا، ويتوقع `shortcuts` مصفوفة من الكائنات. إذا كانت قيمة
 `url` في أول اختصار رقمًا، يفشل الأمر بكود `1` وتذكر الرسالة `shortcuts[0].url` والنوع المتوقع `string`.
 تُحفظ الحقول المخصصة بقيمها، حتى داخل الاختصارات وأيقوناتها.
-في البناء من `main` بعد `v0.10.6`، يلزم وجود الحقلين النصيّين `name` و`url` في كل اختصار.
+يلزم وجود الحقلين النصيّين `name` و`url` في كل اختصار.
 إذا غاب رابط الاختصار الثاني مثلًا، يذكر الخطأ `shortcuts[1].url` في التوليد والفحص.
 
 يقبل `--background-color` لونًا معتمًا بصيغة `#RRGGBB` لخلفية أيقونات maskable وApple touch.
@@ -118,7 +118,7 @@ java -jar app-icons-0.10.6-cli.jar --check --pwa --manifest-template config/app.
 يولّد `--preview` ملف `preview.html` داخل مجلد الإخراج:
 
 ```shell
-java -jar app-icons-0.10.6-cli.jar --preview logo.svg output
+java -jar app-icons-0.10.7-cli.jar --preview logo.svg output
 ```
 
 افتح `output/preview.html` مباشرة في المتصفح. الصور مضمّنة في الصفحة، وتظهر الأيقونة الصغيرة
@@ -133,7 +133,7 @@ java -jar app-icons-0.10.6-cli.jar --preview logo.svg output
 
 ### إعدادات المشروع من ملف JSON
 
-يدعم البناء من `main` بعد `v0.10.6` الخيار `--config`. احفظ الإعدادات في Git، مثلًا في
+يدعم الإصدار `v0.10.7` الخيار `--config`. احفظ الإعدادات في Git، مثلًا في
 `config/icons.json`. المسارات النسبية الخمسة (`input` و`output` و`foreground` و`monochrome`
 و`manifest-template`) تبدأ من مجلد ملف الإعدادات. تظل مراجع الصور داخل كل SVG نسبية لمجلد الرسم نفسه.
 
@@ -148,12 +148,12 @@ java -jar app-icons-0.10.6-cli.jar --preview logo.svg output
 }
 ```
 
-ابنِ الملف المحلي باستخدام `mvn verify`، ثم استخدم نفس الإعدادات للتوليد والفحص والتنظيف.
+استخدم ملف الـCLI المنزّل مع نفس الإعدادات للتوليد والفحص والتنظيف.
 
 ```shell
-java -jar target/app-icons-0.10.6-cli.jar --config config/icons.json
-java -jar target/app-icons-0.10.6-cli.jar --check --config config/icons.json
-java -jar target/app-icons-0.10.6-cli.jar --clean --config config/icons.json
+java -jar app-icons-0.10.7-cli.jar --config config/icons.json
+java -jar app-icons-0.10.7-cli.jar --check --config config/icons.json
+java -jar app-icons-0.10.7-cli.jar --clean --config config/icons.json
 ```
 
 الحقلان `input` و`output` مطلوبان. تقبل `pwa` و`android` و`preview` قيمًا منطقية وافتراضها
@@ -166,10 +166,10 @@ java -jar target/app-icons-0.10.6-cli.jar --clean --config config/icons.json
 
 ```shell
 # أيقونات سطح المكتب
-java -jar app-icons-0.10.6-cli.jar --check logo.svg output
+java -jar app-icons-0.10.7-cli.jar --check logo.svg output
 
 # أيقونات الويب وملف manifest.webmanifest
-java -jar app-icons-0.10.6-cli.jar --check --pwa "My App.svg" public
+java -jar app-icons-0.10.7-cli.jar --check --pwa "My App.svg" public
 ```
 
 يقارن `--check` محتوى كل ملف متوقع بايتًا ببايت، ويتحقق من المخرجات القديمة المسجّلة. يقرأ الملفات الموجودة
@@ -187,7 +187,7 @@ java -jar app-icons-0.10.6-cli.jar --check --pwa "My App.svg" public
 التوليد العادي يحتفظ بها في السجل وعلى القرص. لتحديث الأيقونات وإزالة المخرجات القديمة، شغّل الأمر التالي:
 
 ```shell
-java -jar app-icons-0.10.6-cli.jar --android --clean logo.svg app/src/main/res
+java -jar app-icons-0.10.7-cli.jar --android --clean logo.svg app/src/main/res
 ```
 
 يحذف `--clean` الملفات المسجّلة التي ما زالت تطابق بصمتها فقط. إذا صادف ملفًا قديمًا معدّلًا أو مستخدمًا
@@ -232,7 +232,7 @@ preview.html text eol=lf
 <dependency>
     <groupId>com.github.MohamedSalah-13</groupId>
     <artifactId>app-icons</artifactId>
-    <version>v0.10.6</version>
+    <version>v0.10.7</version>
 </dependency>
 ```
 
@@ -280,7 +280,7 @@ public class AppIcon {
 يُشغَّل يدويًا عند تعديل الأيقونة فقط، من جذر المشروع، والملفات الناتجة تُحفظ في المستودع:
 
 ```
-java -cp "%USERPROFILE%\.m2\repository\com\github\MohamedSalah-13\app-icons\v0.10.6\app-icons-v0.10.6.jar" packaging\AppIcon.java .
+java -cp "%USERPROFILE%\.m2\repository\com\github\MohamedSalah-13\app-icons\v0.10.7\app-icons-v0.10.7.jar" packaging\AppIcon.java .
 ```
 
 الجار موجود في هذا المسار بعد أي بناء Maven للمشروع.
