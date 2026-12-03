@@ -213,35 +213,24 @@ preview.html text eol=lf
 
 ## الاستخدام
 
-`pom.xml`:
+المكتبة منشورة على Maven Central، فلا تحتاج أي مستودع إضافي. في `pom.xml`:
 
 ```xml
-<repositories>
-    <!-- قبل JitPack دائمًا: انظر الملاحظة أسفل المقطع -->
-    <repository>
-        <id>central</id>
-        <url>https://repo.maven.apache.org/maven2</url>
-        <snapshots>
-            <enabled>false</enabled>
-        </snapshots>
-    </repository>
-    <repository>
-        <id>jitpack.io</id>
-        <url>https://jitpack.io</url>
-    </repository>
-</repositories>
-
 <dependency>
-    <groupId>com.github.MohamedSalah-13</groupId>
+    <groupId>io.github.mohamedsalah-13</groupId>
     <artifactId>app-icons</artifactId>
-    <version>v0.10.7</version>
+    <version>0.11.1</version>
 </dependency>
 ```
 
-**لا تحذف `central` من المقطع.** مستودعات المشروع تُسأل قبل Maven Central الموروث، فلو ذُكر `jitpack.io` وحده
-لسأله Maven أولًا عن كل مكتبة في المشروع. و JitPack يردّ على بعض ما ليس عنده بملف فارغ بدل 404 (مثل
-`xml-apis:xml-apis-ext`)، فيُحفظ جار فارغ ويفشل البناء بـ `zip file is empty` على أي جهاز مستودعه المحلي فارغ،
-وأولها خادم CI. يعمل على جهازك لأن الجار السليم محفوظ عندك من قبل.
+وفي Gradle:
+
+```kotlin
+implementation("io.github.mohamedsalah-13:app-icons:0.11.1")
+```
+
+أول إصدار على Maven Central هو `0.11.1`. الإصدارات السابقة حتى `v0.11.0` متاحة من JitPack فقط بالإحداثيات القديمة
+`com.github.MohamedSalah-13:app-icons:<tag>`.
 
 عند استخدام Java Modules، أضف إلى `module-info.java` السطر `requires com.hamza.icons;`.
 إذا استعملت `SvgDrawing` فأضف أيضًا `requires com.github.weisj.jsvg;` وضع JSVG على
@@ -282,7 +271,7 @@ public class AppIcon {
 يُشغَّل يدويًا عند تعديل الأيقونة فقط، من جذر المشروع، والملفات الناتجة تُحفظ في المستودع:
 
 ```
-java -cp "%USERPROFILE%\.m2\repository\com\github\MohamedSalah-13\app-icons\v0.10.7\app-icons-v0.10.7.jar" packaging\AppIcon.java .
+java -cp "%USERPROFILE%\.m2\repository\io\github\mohamedsalah-13\app-icons\0.11.1\app-icons-0.11.1.jar" packaging\AppIcon.java .
 ```
 
 الجار موجود في هذا المسار بعد أي بناء Maven للمشروع.
@@ -387,6 +376,10 @@ IconSet.of(SvgDrawing.of(Path.of("src/main/resources/static/icons/app.svg")))
 يتحقق الـCI من تطابق الوسم مع رقم المشروع، ويشغّل اختبارات Maven وفحوص Windows وLinux وmacOS.
 عند نجاحها ينشر ملف الـCLI الذي اجتاز الاختبارات ومعه ملف بصمة بالاسم نفسه وامتداد `.sha256`.
 للتحقق من التنزيل على Linux، ضع الملفين في مجلد واحد وشغّل مثلًا `sha256sum -c app-icons-1.2.3-cli.jar.sha256`.
+
+وفي الوقت نفسه يوقّع الـCI المكتبة وينشرها على Maven Central، مستخدمًا الـsecrets `CENTRAL_USERNAME` و`CENTRAL_PASSWORD`
+(token من Central Portal) و`MAVEN_GPG_KEY` و`MAVEN_GPG_PASSPHRASE`. الإصدار المنشور على Central لا يُحذف ولا يُستبدل.
+كل دفع إلى `main` يجرّب التوقيع دون نشر، فيظهر أي خلل في المفتاح قبل وضع الوسم.
 
 ## الرخصة
 
