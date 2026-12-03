@@ -14,13 +14,13 @@
 
 ## تحويل SVG من سطر الأوامر
 
-نزّل [ملف CLI للإصدار v0.11.0](https://github.com/MohamedSalah-13/app-icons/releases/download/v0.11.0/app-icons-0.11.0-cli.jar)، ثم شغّله باستخدام Java 21 فأحدث:
+نزّل [ملف CLI للإصدار v0.11.1](https://github.com/MohamedSalah-13/app-icons/releases/download/v0.11.1/app-icons-0.11.1-cli.jar)، ثم شغّله باستخدام Java 21 فأحدث:
 
 ```shell
-java -jar app-icons-0.11.0-cli.jar logo.svg output
+java -jar app-icons-0.11.1-cli.jar logo.svg output
 ```
 
-للبناء من المصدر، شغّل `mvn verify` من جذر المشروع. ستجد الملف في `target/app-icons-0.11.0-cli.jar`.
+للبناء من المصدر، شغّل `mvn verify` من جذر المشروع. ستجد الملف في `target/app-icons-0.11.1-cli.jar`.
 
 يحمل ملف الـCLI مكتبة JSVG معه. ينشئ الأمر داخل `output` ملفّي `app.ico` و`app.icns`،
 وصورة `app.png` بمقاس 512، وسبع صور داخل `png/` بأسماء مثل `icon-16.png` و`icon-256.png`.
@@ -38,8 +38,8 @@ java -jar app-icons-0.11.0-cli.jar logo.svg output
 بعد تنزيل ملف الـCLI، مرّر مجلد موارد Android نفسه كمجلد الإخراج:
 
 ```shell
-java -jar app-icons-0.11.0-cli.jar --android --foreground mark.svg --background-color "#17324d" logo.svg app/src/main/res
-java -jar app-icons-0.11.0-cli.jar --check --android --foreground mark.svg --background-color "#17324d" logo.svg app/src/main/res
+java -jar app-icons-0.11.1-cli.jar --android --foreground mark.svg --background-color "#17324d" logo.svg app/src/main/res
+java -jar app-icons-0.11.1-cli.jar --check --android --foreground mark.svg --background-color "#17324d" logo.svg app/src/main/res
 ```
 
 يرسم `logo.svg` الأيقونة العادية في خمس كثافات من `mdpi` إلى `xxxhdpi`. يرسم `mark.svg` الطبقة الأمامية
@@ -63,7 +63,7 @@ java -jar app-icons-0.11.0-cli.jar --check --android --foreground mark.svg --bac
 بعد تنزيل ملف الـCLI، شغّل الأمر التالي لتوليد أيقونات الويب وملف الـmanifest في مجلد النشر.
 
 ```shell
-java -jar app-icons-0.11.0-cli.jar --pwa "My App.svg" public
+java -jar app-icons-0.11.1-cli.jar --pwa "My App.svg" public
 ```
 
 | المخرجات داخل `public` | الاستخدام |
@@ -96,8 +96,8 @@ java -jar app-icons-0.11.0-cli.jar --pwa "My App.svg" public
 ```
 
 ```shell
-java -jar app-icons-0.11.0-cli.jar --pwa --manifest-template config/app.webmanifest --background-color "#17324d" logo.svg public
-java -jar app-icons-0.11.0-cli.jar --check --pwa --manifest-template config/app.webmanifest --background-color "#17324d" logo.svg public
+java -jar app-icons-0.11.1-cli.jar --pwa --manifest-template config/app.webmanifest --background-color "#17324d" logo.svg public
+java -jar app-icons-0.11.1-cli.jar --check --pwa --manifest-template config/app.webmanifest --background-color "#17324d" logo.svg public
 ```
 
 احتفظ بالقالب كملف مصدر مستقل عن المخرجات. يستبدل المولّد مصفوفة `icons` في المستوى الأعلى، ويحافظ على بقية
@@ -120,7 +120,7 @@ java -jar app-icons-0.11.0-cli.jar --check --pwa --manifest-template config/app.
 يولّد `--preview` ملف `preview.html` داخل مجلد الإخراج:
 
 ```shell
-java -jar app-icons-0.11.0-cli.jar --preview logo.svg output
+java -jar app-icons-0.11.1-cli.jar --preview logo.svg output
 ```
 
 افتح `output/preview.html` مباشرة في المتصفح. الصور مضمّنة في الصفحة، وتظهر الأيقونة الصغيرة
@@ -153,9 +153,9 @@ java -jar app-icons-0.11.0-cli.jar --preview logo.svg output
 استخدم ملف الـCLI المنزّل مع نفس الإعدادات للتوليد والفحص والتنظيف.
 
 ```shell
-java -jar app-icons-0.11.0-cli.jar --config config/icons.json
-java -jar app-icons-0.11.0-cli.jar --check --config config/icons.json
-java -jar app-icons-0.11.0-cli.jar --clean --config config/icons.json
+java -jar app-icons-0.11.1-cli.jar --config config/icons.json
+java -jar app-icons-0.11.1-cli.jar --check --config config/icons.json
+java -jar app-icons-0.11.1-cli.jar --clean --config config/icons.json
 ```
 
 الحقلان `input` و`output` مطلوبان. تقبل `pwa` و`android` و`preview` قيمًا منطقية وافتراضها
@@ -168,10 +168,10 @@ java -jar app-icons-0.11.0-cli.jar --clean --config config/icons.json
 
 ```shell
 # أيقونات سطح المكتب
-java -jar app-icons-0.11.0-cli.jar --check logo.svg output
+java -jar app-icons-0.11.1-cli.jar --check logo.svg output
 
 # أيقونات الويب وملف manifest.webmanifest
-java -jar app-icons-0.11.0-cli.jar --check --pwa "My App.svg" public
+java -jar app-icons-0.11.1-cli.jar --check --pwa "My App.svg" public
 ```
 
 يقارن `--check` محتوى كل ملف متوقع بايتًا ببايت، ويتحقق من المخرجات القديمة المسجّلة. يقرأ الملفات الموجودة
@@ -189,7 +189,7 @@ java -jar app-icons-0.11.0-cli.jar --check --pwa "My App.svg" public
 التوليد العادي يحتفظ بها في السجل وعلى القرص. لتحديث الأيقونات وإزالة المخرجات القديمة، شغّل الأمر التالي:
 
 ```shell
-java -jar app-icons-0.11.0-cli.jar --android --clean logo.svg app/src/main/res
+java -jar app-icons-0.11.1-cli.jar --android --clean logo.svg app/src/main/res
 ```
 
 يحذف `--clean` الملفات المسجّلة التي ما زالت تطابق بصمتها فقط. إذا صادف ملفًا قديمًا معدّلًا أو مستخدمًا
