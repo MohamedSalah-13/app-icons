@@ -4,13 +4,45 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <!-- The coordinates JitPack serves the library under: com.github.<user>:<repository>:<tag>. -->
-    <groupId>com.github.MohamedSalah-13</groupId>
+    <!-- The namespace Maven Central verified through the GitHub account.
+         JitPack still serves the same build as com.github.MohamedSalah-13:app-icons:<tag>. -->
+    <groupId>io.github.mohamedsalah-13</groupId>
     <artifactId>app-icons</artifactId>
     <version>0.10.7</version>
     <packaging>jar</packaging>
     <name>App Icons</name>
     <description>Writes a program's icon files (.ico, .icns, PNG sets) from one drawing, and loads them into JavaFX windows.</description>
+    <url>https://github.com/MohamedSalah-13/app-icons</url>
+    <inceptionYear>2026</inceptionYear>
+
+    <!-- Maven Central refuses a release whose POM lacks the license, developers and scm. -->
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <id>MohamedSalah-13</id>
+            <name>Mohamed Salah</name>
+            <url>https://github.com/MohamedSalah-13</url>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:https://github.com/MohamedSalah-13/app-icons.git</connection>
+        <developerConnection>scm:git:git@github.com:MohamedSalah-13/app-icons.git</developerConnection>
+        <url>https://github.com/MohamedSalah-13/app-icons</url>
+        <tag>HEAD</tag>
+    </scm>
+
+    <issueManagement>
+        <system>GitHub</system>
+        <url>https://github.com/MohamedSalah-13/app-icons/issues</url>
+    </issueManagement>
 
     <properties>
         <!-- 21 so that programs on Java 21 and newer can use it. -->
@@ -135,4 +167,61 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Publishing to Maven Central: mvn -Prelease deploy
+             Needs a server "central" in settings.xml holding a Central Portal user token, and the signing key in
+             MAVEN_GPG_KEY (ASCII-armored private key) with its passphrase in MAVEN_GPG_PASSPHRASE. -->
+        <profile>
+            <id>release</id>
+            <build>
+                <plugins>
+                    <!-- Central requires a javadoc jar next to the sources jar. -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-javadoc-plugin</artifactId>
+                        <version>3.12.0</version>
+                        <executions>
+                            <execution>
+                                <id>attach-javadocs</id>
+                                <goals>
+                                    <goal>jar</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <!-- Central requires a signature on every file. The bc signer reads the key from the
+                         environment, so no gpg program has to be installed. -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <version>3.2.8</version>
+                        <configuration>
+                            <signer>bc</signer>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>sign-artifacts</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>sign</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.sonatype.central</groupId>
+                        <artifactId>central-publishing-maven-plugin</artifactId>
+                        <version>0.12.0</version>
+                        <extensions>true</extensions>
+                        <configuration>
+                            <publishingServerId>central</publishingServerId>
+                            <autoPublish>true</autoPublish>
+                            <waitUntil>published</waitUntil>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
