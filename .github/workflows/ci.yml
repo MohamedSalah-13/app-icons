@@ -138,7 +138,9 @@ jobs:
           grep -F "'mipmap/ic_launcher' has a conflicting value" "$app/link.log"
 
   maven-central:
-    name: ${{ github.ref_type == 'tag' && 'Publish to Maven Central' || 'Check Maven Central signing' }}
+    # A fixed name: GitHub shows an expression unevaluated when the job is skipped, as on pull requests.
+    # The step below says whether this run only signs (main) or also publishes (tag).
+    name: Maven Central
     if: github.event_name == 'push' && !github.event.deleted
     needs: platform-check
     runs-on: ubuntu-latest
