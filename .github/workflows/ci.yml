@@ -138,8 +138,8 @@ jobs:
           grep -F "'mipmap/ic_launcher' has a conflicting value" "$app/link.log"
 
   maven-central:
-    name: Publish to Maven Central
-    if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
+    name: ${{ github.ref_type == 'tag' && 'Publish to Maven Central' || 'Check Maven Central signing' }}
+    if: github.event_name == 'push' && !github.event.deleted
     needs: platform-check
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -153,15 +153,21 @@ jobs:
           server-id: central
           server-username: MAVEN_CENTRAL_USERNAME
           server-password: MAVEN_CENTRAL_PASSWORD
+          # Imported into the runner's gpg, which reads keys exported by GnuPG 2.4 (AEAD-protected);
+          # the plugin's built-in BouncyCastle signer rejects them.
+          gpg-private-key: ${{ secrets.MAVEN_GPG_KEY }}
+          gpg-passphrase: MAVEN_GPG_PASSPHRASE
 
-      # The build job already ran every test on this commit.
-      - name: Sign and upload
+      # The build job already ran every test on this commit. On main the job only signs, so a broken key or
+      # passphrase shows up before a release tag is pushed.
+      - name: Sign, and upload for a tag
         env:
           MAVEN_CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
           MAVEN_CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
-          MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_KEY }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
-        run: mvn -B -ntp -Prelease -DskipTests deploy
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then goal=deploy; else goal=verify; fi
+          mvn -B -ntp -Prelease -DskipTests "$goal"
 
   release:
     name: Publish tested CLI

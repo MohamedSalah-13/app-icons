@@ -170,8 +170,8 @@
 
     <profiles>
         <!-- Publishing to Maven Central: mvn -Prelease deploy
-             Needs a server "central" in settings.xml holding a Central Portal user token, and the signing key in
-             MAVEN_GPG_KEY (ASCII-armored private key) with its passphrase in MAVEN_GPG_PASSPHRASE. -->
+             Needs a server "central" in settings.xml holding a Central Portal user token, the signing key in the
+             local gpg keyring, and its passphrase in MAVEN_GPG_PASSPHRASE. -->
         <profile>
             <id>release</id>
             <build>
@@ -190,15 +190,12 @@
                             </execution>
                         </executions>
                     </plugin>
-                    <!-- Central requires a signature on every file. The bc signer reads the key from the
-                         environment, so no gpg program has to be installed. -->
+                    <!-- Central requires a signature on every file. Signs with the installed gpg program, which
+                         reads keys exported by GnuPG 2.4; the built-in bc signer cannot. -->
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-gpg-plugin</artifactId>
                         <version>3.2.8</version>
-                        <configuration>
-                            <signer>bc</signer>
-                        </configuration>
                         <executions>
                             <execution>
                                 <id>sign-artifacts</id>
