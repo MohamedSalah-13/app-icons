@@ -270,11 +270,43 @@ text files keep LF line endings after a Git checkout, including on Windows with 
 preview.html text eol=lf
 **/res/mipmap-anydpi-v26/ic_launcher.xml text eol=lf
 **/res/drawable/ic_launcher_background.xml text eol=lf
+**/*.appiconset/Contents.json text eol=lf
 ```
 
 If you write Android resources to a folder not named `res`, adjust the two paths to match it.
 For files already tracked, run for example `git add --renormalize -- app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml app/src/main/res/drawable/ic_launcher_background.xml`
 and commit the change together with `.gitattributes`.
+
+### Checking the files with the GitHub Action
+
+Releases from v0.14.0 on are also a GitHub Action. It downloads the CLI jar of its own release, checks it against the
+`.sha256` file published with it, and runs it. The CLI needs Java 21 or newer: GitHub's runners already have it, even
+where their default Java is older. On other runners, add `actions/setup-java` with `java-version: '21'` before it.
+
+```yaml
+steps:
+  - uses: actions/checkout@v7
+  - uses: MohamedSalah-13/app-icons@v0.14.0
+    with:
+      input: art/logo.svg
+      output: public
+      pwa: true
+```
+
+The inputs follow the command line: `input` and `output`, `true` for `pwa`, `android`, `ios` or `preview`, and
+`background-color`, `foreground`, `monochrome` and `manifest-template`. Paths start from the workspace. With a
+settings file, set only `config`, and keep the generation settings in the file:
+
+```yaml
+  - uses: MohamedSalah-13/app-icons@v0.14.0
+    with:
+      config: config/icons.json
+```
+
+`mode` defaults to `check`, which runs `--check` and fails the step on any `MISSING`, `DIFFERENT` or `STALE` file,
+each listed in the log. `mode: generate` writes the icons, and `mode: clean` writes them and removes stale outputs, as
+`--clean` does. `version` runs another release, such as `0.13.0`, and `jar` runs a CLI jar from the workspace instead
+of downloading one.
 
 ## Usage
 
@@ -458,7 +490,8 @@ in the form `v<version>` on the commit to publish and push the tag to GitHub. Fo
 CI checks that the tag matches the project version, and runs the Maven tests and the Windows, Linux and macOS checks.
 When they pass, it publishes the CLI jar that passed the tests, together with a checksum file of the same name with the
 `.sha256` extension. To verify the download on Linux, put both files in one folder and run, for example,
-`sha256sum -c app-icons-1.2.3-cli.jar.sha256`.
+`sha256sum -c app-icons-1.2.3-cli.jar.sha256`. The GitHub Action at the tag downloads this jar, so
+`uses: MohamedSalah-13/app-icons@v1.2.3` works once the release is published.
 
 At the same time, CI signs the library and publishes it to Maven Central, using the secrets `CENTRAL_USERNAME` and
 `CENTRAL_PASSWORD` (a Central Portal token), `MAVEN_GPG_KEY` and `MAVEN_GPG_PASSPHRASE`. A release published on Central

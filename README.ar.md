@@ -309,6 +309,7 @@ java -jar app-icons-0.13.0-cli.jar --android --clean logo.svg app/src/main/res
 preview.html text eol=lf
 **/res/mipmap-anydpi-v26/ic_launcher.xml text eol=lf
 **/res/drawable/ic_launcher_background.xml text eol=lf
+**/*.appiconset/Contents.json text eol=lf
 ```
 
 </div>
@@ -316,6 +317,44 @@ preview.html text eol=lf
 إذا كنت تكتب موارد Android في مجلد اسمه غير `res`، عدّل المسارين ليتوافقا معه.
 للملفات المتتبّعة مسبقًا، نفّذ مثلًا `git add --renormalize -- app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml app/src/main/res/drawable/ic_launcher_background.xml`
 واحفظ التغيير مع `.gitattributes`.
+
+### فحص الملفات بـ GitHub Action
+
+الإصدارات من v0.14.0 فما بعد تعمل أيضًا كـ GitHub Action. ينزّل ملف الـCLI الخاص بإصداره، ويتحقق منه بملف
+`.sha256` المنشور معه، ثم يشغّله. يحتاج الـCLI إلى Java 21 أو أحدث: أجهزة GitHub (runners) فيها هذا الإصدار
+حتى لو كانت Java الافتراضية فيها أقدم. على الأجهزة الأخرى أضف قبله `actions/setup-java` مع `java-version: '21'`.
+
+<div dir="ltr">
+
+```yaml
+steps:
+  - uses: actions/checkout@v7
+  - uses: MohamedSalah-13/app-icons@v0.14.0
+    with:
+      input: art/logo.svg
+      output: public
+      pwa: true
+```
+
+</div>
+
+تتبع المدخلات خيارات سطر الأوامر: `input` و`output`، و`true` لأي من `pwa` و`android` و`ios` و`preview`،
+و`background-color` و`foreground` و`monochrome` و`manifest-template`. تبدأ المسارات من مجلد العمل (workspace).
+مع ملف الإعدادات ضع `config` وحده، واترك إعدادات التوليد داخل الملف:
+
+<div dir="ltr">
+
+```yaml
+  - uses: MohamedSalah-13/app-icons@v0.14.0
+    with:
+      config: config/icons.json
+```
+
+</div>
+
+القيمة الافتراضية لـ`mode` هي `check`، فيشغّل `--check` ويُفشل الخطوة عند أي ملف `MISSING` أو `DIFFERENT` أو `STALE`،
+ويظهر كل منها في السجل (log). `mode: generate` يكتب الأيقونات، و`mode: clean` يكتبها ويحذف المخرجات القديمة كما يفعل
+`--clean`. يشغّل `version` إصدارًا آخر مثل `0.13.0`، ويشغّل `jar` ملف CLI من مجلد العمل بدل تنزيله.
 
 ## الاستخدام
 
@@ -529,6 +568,7 @@ IconSet.of(SvgDrawing.of(Path.of("src/main/resources/static/icons/app.svg")))
 يتحقق الـCI من تطابق الوسم مع رقم المشروع، ويشغّل اختبارات Maven وفحوص Windows وLinux وmacOS.
 عند نجاحها ينشر ملف الـCLI الذي اجتاز الاختبارات ومعه ملف بصمة بالاسم نفسه وامتداد `.sha256`.
 للتحقق من التنزيل على Linux، ضع الملفين في مجلد واحد وشغّل مثلًا `sha256sum -c app-icons-1.2.3-cli.jar.sha256`.
+يستخدم الـGitHub Action عند هذا الوسم الملف نفسه، فيعمل `uses: MohamedSalah-13/app-icons@v1.2.3` بعد نشر الإصدار.
 
 وفي الوقت نفسه يوقّع الـCI المكتبة وينشرها على Maven Central، مستخدمًا الـsecrets `CENTRAL_USERNAME` و`CENTRAL_PASSWORD`
 (token من Central Portal) و`MAVEN_GPG_KEY` و`MAVEN_GPG_PASSPHRASE`. الإصدار المنشور على Central لا يُحذف ولا يُستبدل.
