@@ -31,9 +31,8 @@ final class OutputFiles implements AutoCloseable {
     static synchronized List<Path> writeTracked(Path base, Map<String, Supplier<byte[]>> files,
             Set<Path> possible, Set<Path> inputs, boolean clean) throws IOException {
         Files.createDirectories(base);
-        // CREATE_NEW serializes separate CLI processes as well as calls in this JVM.
-        Path lock = Files.createFile(base.resolve(GeneratedFiles.LOCK));
-        try {
+        // synchronized serializes calls in this JVM; the lock serializes separate CLI processes.
+        try (WriteLock lock = WriteLock.acquire(base)) {
             protectInput(base.resolve(GeneratedFiles.NAME), inputs);
             var ownership = new GeneratedFiles(base, possible);
             var targets = targetsUnder(base, files);
@@ -48,8 +47,6 @@ final class OutputFiles implements AutoCloseable {
                 }
             }
             return writeBatch(base, targets, ownership, removals);
-        } finally {
-            Files.delete(lock);
         }
     }
 

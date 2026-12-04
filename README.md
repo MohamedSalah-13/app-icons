@@ -213,6 +213,12 @@ The record belongs to the output folder; use a separate folder for each icon set
 In older folders, tracking starts the first time each file is written or changed. A pre-existing file that matches
 exactly keeps its original ownership, and extra files outside the record are ignored by check and clean.
 
+While writing, generation holds an operating-system lock on a small file in the system's temporary folder, named
+after the output folder. A second run on the same folder at the same time stops at once, before touching any file,
+with a message naming the other process. The operating system releases the lock when a process ends, so a run that
+was killed never blocks the next one. Earlier versions kept `.app-icons-write.lock` in the output folder instead; if
+one is left there from an interrupted run, delete it.
+
 For example, after dropping `--monochrome`, `--android --check` lists the old layer files as `STALE`.
 Regular generation keeps them in the record and on disk. To update the icons and remove stale outputs, run:
 
