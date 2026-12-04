@@ -19,6 +19,8 @@
 - تحتاج المكتبة Java 21 فأحدث ووحدة `java.desktop` من الـJDK. تحميل أيقونات النوافذ يحتاج JavaFX،
   وقراءة SVG تحتاج JSVG.
 
+<img src="docs/screenshots/en/01-web-preview.png" alt="صفحة المعاينة التي يولّدها --pwa --preview: الأيقونة بمقاسي 16 و32، وأيقونة Apple touch، وأيقونة maskable بقصّ دائري ومربع مستدير" width="800">
+
 ## ما الجديد
 
 **0.11.1**
@@ -177,6 +179,8 @@ java -jar app-icons-0.11.1-cli.jar --preview logo.svg output
 الخلفية بقصّ دائري ومربّع مستدير. تقدر تظهر أو تخفي دائرة المنطقة الآمنة بقطر 66dp من الصفحة.
 استخدم نفس خيارات `--foreground` والخلفية مع `--check` لفحص موارد Android والمعاينة معًا.
 عند الجمع مع `--pwa`، تظهر أيقونات Android والويب في صفحة واحدة.
+
+<img src="docs/screenshots/en/02-android-preview.png" alt="صفحة معاينة Android التي يولّدها --android --preview: الأيقونة العادية، والأيقونة التكيّفية بقصّ دائري ومربع مستدير مع المنطقة الآمنة، والأيقونة الملوّنة بالثيم" width="800">
 
 ### إعدادات المشروع من ملف JSON
 
