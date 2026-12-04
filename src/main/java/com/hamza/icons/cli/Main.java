@@ -47,6 +47,13 @@ public final class Main {
             System.out.println("--check also reports STALE files from earlier generations.");
             System.out.println("--clean generates the selected outputs and removes unchanged, previously generated stale files.");
             System.out.println("--config reads input, output and generation options from JSON. Paths are relative to the config file.");
+            System.out.println("--version prints the version of app-icons.");
+            return 0;
+        }
+        if (args.length == 1 && "--version".equals(args[0])) {
+            // From the jar's manifest; classes run outside a built jar have none.
+            String version = Main.class.getPackage().getImplementationVersion();
+            System.out.println("app-icons " + (version == null ? "(version unknown)" : version));
             return 0;
         }
         Options options;

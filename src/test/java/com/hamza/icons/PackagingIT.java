@@ -22,6 +22,7 @@ import java.util.Base64;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.jar.JarFile;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -909,6 +910,12 @@ class PackagingIT {
     void standaloneCliReportsHelpAndErrors() throws Exception {
         String jar = System.getProperty("cliJar");
         assertTrue(run(0, "java", "-jar", jar, "--help").contains("--pwa"));
+        String version = System.getProperty("projectVersion");
+        assertEquals("app-icons " + version, run(0, "java", "-jar", jar, "--version").strip());
+        try (var library = new JarFile(System.getProperty("packagedJar"))) {
+            assertEquals(version, library.getManifest().getMainAttributes().getValue("Implementation-Version"));
+        }
+        assertTrue(run(2, "java", "-jar", jar, "--version", "extra").contains("Usage"));
         assertTrue(run(2, "java", "-jar", jar, "--pwa", "input.svg").contains("Usage"));
         assertTrue(run(2, "java", "-jar", jar).contains("Usage"));
         Files.writeString(folder.resolve("invalid.svg"), "invalid");
