@@ -164,12 +164,112 @@ jobs:
           fi
           grep -F "'mipmap/ic_launcher' has a conflicting value" "$app/link.log"
 
+  action:
+    needs: build
+    name: GitHub Action (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    # No setup-java: the action has to find the Java 21 that GitHub's runners keep beside their default Java.
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-pwa-preview
+          path: target/platform-check
+
+      - name: Find the tested CLI
+        id: cli
+        shell: bash
+        run: echo "jar=$(ls target/platform-check/*-cli.jar)" >> "$GITHUB_OUTPUT"
+
+      - name: Generate PWA icons with the action
+        uses: ./
+        with:
+          mode: generate
+          input: .github/fixtures/ci-icon.svg
+          output: target/action/web
+          pwa: true
+          jar: ${{ steps.cli.outputs.jar }}
+
+      - name: Check them with the action
+        uses: ./
+        with:
+          input: .github/fixtures/ci-icon.svg
+          output: target/action/web
+          pwa: true
+          jar: ${{ steps.cli.outputs.jar }}
+
+      # Run without the action so its error annotation does not show up on a passing run.
+      - name: A changed icon fails the check
+        shell: bash
+        env:
+          APP_ICONS_INPUT: .github/fixtures/ci-icon.svg
+          APP_ICONS_OUTPUT: target/action/web
+          APP_ICONS_PWA: 'true'
+          APP_ICONS_JAR: ${{ steps.cli.outputs.jar }}
+          APP_ICONS_ACTION_PATH: ${{ github.workspace }}
+          APP_ICONS_TEMP: ${{ runner.temp }}
+        run: |
+          cp target/action/web/icon-512.png target/action/web/icon-192.png
+          if bash .github/action/run.sh > target/action/changed.log 2>&1; then
+            cat target/action/changed.log
+            exit 1
+          fi
+          cat target/action/changed.log
+          grep -F 'The icon files do not match the drawing' target/action/changed.log
+
+      - name: Write a settings file for an iOS icon set
+        shell: bash
+        run: |
+          mkdir -p target/action/ios
+          cp .github/fixtures/ci-icon.svg target/action/ios/
+          cat > target/action/ios/icons.json <<'EOF'
+          {
+            "input": "ci-icon.svg",
+            "output": "AppIcon.appiconset",
+            "ios": true,
+            "background-color": "#202020"
+          }
+          EOF
+
+      - name: Generate from the settings file with the action
+        uses: ./
+        with:
+          mode: generate
+          config: target/action/ios/icons.json
+          jar: ${{ steps.cli.outputs.jar }}
+
+      - name: Check from the settings file with the action
+        uses: ./
+        with:
+          config: target/action/ios/icons.json
+          jar: ${{ steps.cli.outputs.jar }}
+
+      - name: Generate with a downloaded release
+        uses: ./
+        with:
+          mode: generate
+          input: .github/fixtures/ci-icon.svg
+          output: target/action/release
+          version: '0.13.0'
+
+      - name: Check with a downloaded release
+        uses: ./
+        with:
+          input: .github/fixtures/ci-icon.svg
+          output: target/action/release
+          version: v0.13.0
+
   maven-central:
     # A fixed name: GitHub shows an expression unevaluated when the job is skipped, as on pull requests.
     # The step below says whether this run only signs (main) or also publishes (tag).
     name: Maven Central
     if: github.event_name == 'push' && !github.event.deleted
-    needs: platform-check
+    needs: [platform-check, action]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -201,7 +301,7 @@ jobs:
   release:
     name: Publish tested CLI
     if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
-    needs: platform-check
+    needs: [platform-check, action]
     runs-on: ubuntu-latest
     permissions:
       contents: write

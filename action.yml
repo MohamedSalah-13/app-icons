@@ -1,0 +1,71 @@
+name: App Icons
+description: Check or generate an app's icon files (.ico, .icns, PNG, Android, iOS, PWA) from one SVG with app-icons.
+branding:
+  icon: image
+  color: blue
+
+# The inputs mirror the CLI's options; see "Checking the files in CI" in the README.
+inputs:
+  mode:
+    description: >-
+      check (the default) compares the committed files with the drawing and fails the step on any difference;
+      generate writes the files; clean writes them and removes stale ones it generated before.
+    default: check
+  config:
+    description: >-
+      A JSON settings file, as for the CLI's --config, relative to the workspace. Leave the generation inputs
+      below empty when you use it.
+  input:
+    description: The SVG to draw the icons from.
+  output:
+    description: >-
+      The folder for the icons: an Android res folder with android, an AppIcon.appiconset folder with ios.
+  pwa:
+    description: true for web icons, favicon.ico and manifest.webmanifest.
+    default: 'false'
+  android:
+    description: true for Android launcher icons.
+    default: 'false'
+  ios:
+    description: true for an Xcode app icon set.
+    default: 'false'
+  preview:
+    description: true for a preview.html of the icons.
+    default: 'false'
+  background-color:
+    description: The background, as #RRGGBB, of the icons that need one (default white).
+  foreground:
+    description: A separate SVG for the Android adaptive foreground.
+  monochrome:
+    description: A separate SVG for the Android themed icon.
+  manifest-template:
+    description: A JSON file whose fields the PWA manifest keeps.
+  version:
+    description: >-
+      The app-icons release to run, such as 0.13.0. By default, the release this action comes from.
+  jar:
+    description: A local app-icons CLI jar to run instead of downloading a release.
+
+runs:
+  using: composite
+  steps:
+    - name: Run app-icons
+      shell: bash
+      env:
+        APP_ICONS_MODE: ${{ inputs.mode }}
+        APP_ICONS_CONFIG: ${{ inputs.config }}
+        APP_ICONS_INPUT: ${{ inputs.input }}
+        APP_ICONS_OUTPUT: ${{ inputs.output }}
+        APP_ICONS_PWA: ${{ inputs.pwa }}
+        APP_ICONS_ANDROID: ${{ inputs.android }}
+        APP_ICONS_IOS: ${{ inputs.ios }}
+        APP_ICONS_PREVIEW: ${{ inputs.preview }}
+        APP_ICONS_BACKGROUND_COLOR: ${{ inputs.background-color }}
+        APP_ICONS_FOREGROUND: ${{ inputs.foreground }}
+        APP_ICONS_MONOCHROME: ${{ inputs.monochrome }}
+        APP_ICONS_MANIFEST_TEMPLATE: ${{ inputs.manifest-template }}
+        APP_ICONS_VERSION: ${{ inputs.version }}
+        APP_ICONS_JAR: ${{ inputs.jar }}
+        APP_ICONS_ACTION_PATH: ${{ github.action_path }}
+        APP_ICONS_TEMP: ${{ runner.temp }}
+      run: bash "$APP_ICONS_ACTION_PATH/.github/action/run.sh"

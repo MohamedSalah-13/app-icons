@@ -1,0 +1,2 @@
+# The GitHub Action runs this script with bash, which rejects CRLF line endings, on Windows runners too.
+.github/action/run.sh text eol=lf
