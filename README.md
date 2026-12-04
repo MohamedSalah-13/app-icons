@@ -23,24 +23,27 @@ into every project.
 
 ## What's New
 
+**0.12.0**
+- `--pwa` also writes `favicon.ico` at 16, 32 and 48 pixels. A `favicon.ico` already in the output folder is
+  replaced, and `--check --pwa` reports it as missing until the icons are generated once.
+- `--version` prints the CLI's version.
+- A run that is killed no longer leaves a lock that blocks every later run. The operating system now holds the lock,
+  on a file in the temporary folder; delete any `.app-icons-write.lock` left in an output folder.
+
 **0.11.1**
 - The library is published on Maven Central as `io.github.mohamedsalah-13:app-icons`; no JitPack repository needed.
 - The license is now Apache 2.0, replacing the previous closed license.
 
-**0.10.7**
-- The `--config` option reads the generation settings from a JSON file.
-- PWA template shortcuts are checked for the required `name` and `url` fields.
-
 ## Converting SVG from the command line
 
-Download the [CLI jar for v0.11.1](https://github.com/MohamedSalah-13/app-icons/releases/download/v0.11.1/app-icons-0.11.1-cli.jar),
+Download the [CLI jar for v0.12.0](https://github.com/MohamedSalah-13/app-icons/releases/download/v0.12.0/app-icons-0.12.0-cli.jar),
 then run it with Java 21 or newer:
 
 ```shell
-java -jar app-icons-0.11.1-cli.jar logo.svg output
+java -jar app-icons-0.12.0-cli.jar logo.svg output
 ```
 
-To build from source, run `mvn verify` from the project root. The jar is written to `target/app-icons-0.11.1-cli.jar`.
+To build from source, run `mvn verify` from the project root. The jar is written to `target/app-icons-0.12.0-cli.jar`.
 
 The CLI jar bundles the JSVG library. The command creates `app.ico` and `app.icns` inside `output`,
 a 512 `app.png`, and seven images inside `png/` named like `icon-16.png` and `icon-256.png`.
@@ -58,8 +61,8 @@ writing any file. Choose another output folder, or rename the source and update 
 After downloading the CLI jar, pass the Android resources folder itself as the output folder:
 
 ```shell
-java -jar app-icons-0.11.1-cli.jar --android --foreground mark.svg --background-color "#17324d" logo.svg app/src/main/res
-java -jar app-icons-0.11.1-cli.jar --check --android --foreground mark.svg --background-color "#17324d" logo.svg app/src/main/res
+java -jar app-icons-0.12.0-cli.jar --android --foreground mark.svg --background-color "#17324d" logo.svg app/src/main/res
+java -jar app-icons-0.12.0-cli.jar --check --android --foreground mark.svg --background-color "#17324d" logo.svg app/src/main/res
 ```
 
 `logo.svg` draws the legacy icon in five densities, from `mdpi` to `xxxhdpi`. `mark.svg` draws the foreground layer
@@ -86,7 +89,7 @@ After downloading the CLI jar, run the following command to generate the web ico
 deployment folder.
 
 ```shell
-java -jar app-icons-0.11.1-cli.jar --pwa "My App.svg" public
+java -jar app-icons-0.12.0-cli.jar --pwa "My App.svg" public
 ```
 
 | Output inside `public` | Use |
@@ -124,8 +127,8 @@ An example `config/app.webmanifest`:
 ```
 
 ```shell
-java -jar app-icons-0.11.1-cli.jar --pwa --manifest-template config/app.webmanifest --background-color "#17324d" logo.svg public
-java -jar app-icons-0.11.1-cli.jar --check --pwa --manifest-template config/app.webmanifest --background-color "#17324d" logo.svg public
+java -jar app-icons-0.12.0-cli.jar --pwa --manifest-template config/app.webmanifest --background-color "#17324d" logo.svg public
+java -jar app-icons-0.12.0-cli.jar --check --pwa --manifest-template config/app.webmanifest --background-color "#17324d" logo.svg public
 ```
 
 Keep the template as a source file separate from the outputs. The generator replaces the top-level `icons` array,
@@ -148,7 +151,7 @@ The default is white, and the regular icons keep their original transparency. If
 `--preview` generates a `preview.html` file inside the output folder:
 
 ```shell
-java -jar app-icons-0.11.1-cli.jar --preview logo.svg output
+java -jar app-icons-0.12.0-cli.jar --preview logo.svg output
 ```
 
 Open `output/preview.html` directly in the browser. The images are embedded in the page, and it shows the small icon
@@ -185,9 +188,9 @@ drawing's own folder.
 Use the downloaded CLI jar with the same settings to generate, check and clean.
 
 ```shell
-java -jar app-icons-0.11.1-cli.jar --config config/icons.json
-java -jar app-icons-0.11.1-cli.jar --check --config config/icons.json
-java -jar app-icons-0.11.1-cli.jar --clean --config config/icons.json
+java -jar app-icons-0.12.0-cli.jar --config config/icons.json
+java -jar app-icons-0.12.0-cli.jar --check --config config/icons.json
+java -jar app-icons-0.12.0-cli.jar --clean --config config/icons.json
 ```
 
 `input` and `output` are required. `pwa`, `android` and `preview` take boolean values and default to
@@ -200,10 +203,10 @@ Use the downloaded CLI jar to check the outputs committed to your project.
 
 ```shell
 # Desktop icons
-java -jar app-icons-0.11.1-cli.jar --check logo.svg output
+java -jar app-icons-0.12.0-cli.jar --check logo.svg output
 
 # Web icons and manifest.webmanifest
-java -jar app-icons-0.11.1-cli.jar --check --pwa "My App.svg" public
+java -jar app-icons-0.12.0-cli.jar --check --pwa "My App.svg" public
 ```
 
 `--check` compares the content of each expected file byte by byte, and checks for recorded stale outputs. It reads the
@@ -228,7 +231,7 @@ For example, after dropping `--monochrome`, `--android --check` lists the old la
 Regular generation keeps them in the record and on disk. To update the icons and remove stale outputs, run:
 
 ```shell
-java -jar app-icons-0.11.1-cli.jar --android --clean logo.svg app/src/main/res
+java -jar app-icons-0.12.0-cli.jar --android --clean logo.svg app/src/main/res
 ```
 
 `--clean` deletes only recorded files that still match their hash. If it meets a stale file that was edited or is
@@ -258,14 +261,14 @@ The library is published on Maven Central, so no extra repository is needed. In 
 <dependency>
     <groupId>io.github.mohamedsalah-13</groupId>
     <artifactId>app-icons</artifactId>
-    <version>0.11.1</version>
+    <version>0.12.0</version>
 </dependency>
 ```
 
 In Gradle:
 
 ```kotlin
-implementation("io.github.mohamedsalah-13:app-icons:0.11.1")
+implementation("io.github.mohamedsalah-13:app-icons:0.12.0")
 ```
 
 The first version on Maven Central is `0.11.1`. Earlier versions up to `v0.11.0` are available only from JitPack,
@@ -310,7 +313,7 @@ public class AppIcon {
 Run it by hand only when the icon changes, from the project root; the generated files are committed to the repository:
 
 ```
-java -cp "%USERPROFILE%\.m2\repository\io\github\mohamedsalah-13\app-icons\0.11.1\app-icons-0.11.1.jar" packaging\AppIcon.java .
+java -cp "%USERPROFILE%\.m2\repository\io\github\mohamedsalah-13\app-icons\0.12.0\app-icons-0.12.0.jar" packaging\AppIcon.java .
 ```
 
 The jar is at this path after any Maven build of the project.
