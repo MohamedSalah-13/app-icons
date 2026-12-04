@@ -23,6 +23,11 @@
 
 ## ما الجديد
 
+**0.13.0**
+- يكتب `--ios` مجلد أيقونة تطبيق Xcode لتطبيق iOS، أو لمجلد `ios` في تطبيق Flutter: `AppIcon-1024.png` على خلفية معتمة،
+  و`Contents.json` الذي يشير إليه. وفي المكتبة يأتي الشيء نفسه من `IconSet.iosAppIcon`.
+- يرفض `--ios` مجلد إخراج لا ينتهي اسمه بـ`.appiconset`، ويذكر ملفات الأيقونة القديمة التي سيحذّر منها Xcode.
+
 **0.12.0**
 - يكتب `--pwa` أيضًا `favicon.ico` بمقاسات 16 و32 و48 بكسل. يُستبدل أي `favicon.ico` موجود في مجلد المخرجات،
   ويعدّه `--check --pwa` ناقصًا حتى تولّد الأيقونات مرة واحدة.
@@ -30,23 +35,19 @@
 - التشغيل الذي ينقطع لم يعد يترك قفلًا يمنع كل تشغيل بعده. صار نظام التشغيل يمسك القفل على ملف في المجلد المؤقت؛
   احذف أي `.app-icons-write.lock` بقي في مجلد مخرجات.
 
-**0.11.1**
-- المكتبة منشورة على Maven Central باسم `io.github.mohamedsalah-13:app-icons`، فلا تحتاج مستودع JitPack.
-- صارت الرخصة Apache 2.0 بدل الرخصة المغلقة السابقة.
-
 ## تحويل SVG من سطر الأوامر
 
-نزّل [ملف CLI للإصدار v0.12.0](https://github.com/MohamedSalah-13/app-icons/releases/download/v0.12.0/app-icons-0.12.0-cli.jar)، ثم شغّله باستخدام Java 21 فأحدث:
+نزّل [ملف CLI للإصدار v0.13.0](https://github.com/MohamedSalah-13/app-icons/releases/download/v0.13.0/app-icons-0.13.0-cli.jar)، ثم شغّله باستخدام Java 21 فأحدث:
 
 <div dir="ltr">
 
 ```shell
-java -jar app-icons-0.12.0-cli.jar logo.svg output
+java -jar app-icons-0.13.0-cli.jar logo.svg output
 ```
 
 </div>
 
-للبناء من المصدر، شغّل `mvn verify` من جذر المشروع. ستجد الملف في `target/app-icons-0.12.0-cli.jar`.
+للبناء من المصدر، شغّل `mvn verify` من جذر المشروع. ستجد الملف في `target/app-icons-0.13.0-cli.jar`.
 
 يحمل ملف الـCLI مكتبة JSVG معه. ينشئ الأمر داخل `output` ملفّي `app.ico` و`app.icns`،
 وصورة `app.png` بمقاس 512، وسبع صور داخل `png/` بأسماء مثل `icon-16.png` و`icon-256.png`.
@@ -66,8 +67,8 @@ java -jar app-icons-0.12.0-cli.jar logo.svg output
 <div dir="ltr">
 
 ```shell
-java -jar app-icons-0.12.0-cli.jar --android --foreground mark.svg --background-color "#17324d" logo.svg app/src/main/res
-java -jar app-icons-0.12.0-cli.jar --check --android --foreground mark.svg --background-color "#17324d" logo.svg app/src/main/res
+java -jar app-icons-0.13.0-cli.jar --android --foreground mark.svg --background-color "#17324d" logo.svg app/src/main/res
+java -jar app-icons-0.13.0-cli.jar --check --android --foreground mark.svg --background-color "#17324d" logo.svg app/src/main/res
 ```
 
 </div>
@@ -96,8 +97,8 @@ java -jar app-icons-0.12.0-cli.jar --check --android --foreground mark.svg --bac
 <div dir="ltr">
 
 ```shell
-java -jar app-icons-0.12.0-cli.jar --ios --background-color "#17324d" logo.svg ios/Runner/Assets.xcassets/AppIcon.appiconset
-java -jar app-icons-0.12.0-cli.jar --check --ios --background-color "#17324d" logo.svg ios/Runner/Assets.xcassets/AppIcon.appiconset
+java -jar app-icons-0.13.0-cli.jar --ios --background-color "#17324d" logo.svg ios/Runner/Assets.xcassets/AppIcon.appiconset
+java -jar app-icons-0.13.0-cli.jar --check --ios --background-color "#17324d" logo.svg ios/Runner/Assets.xcassets/AppIcon.appiconset
 ```
 
 </div>
@@ -118,7 +119,7 @@ java -jar app-icons-0.12.0-cli.jar --check --ios --background-color "#17324d" lo
 <div dir="ltr">
 
 ```shell
-java -jar app-icons-0.12.0-cli.jar --pwa "My App.svg" public
+java -jar app-icons-0.13.0-cli.jar --pwa "My App.svg" public
 ```
 
 </div>
@@ -168,8 +169,8 @@ java -jar app-icons-0.12.0-cli.jar --pwa "My App.svg" public
 <div dir="ltr">
 
 ```shell
-java -jar app-icons-0.12.0-cli.jar --pwa --manifest-template config/app.webmanifest --background-color "#17324d" logo.svg public
-java -jar app-icons-0.12.0-cli.jar --check --pwa --manifest-template config/app.webmanifest --background-color "#17324d" logo.svg public
+java -jar app-icons-0.13.0-cli.jar --pwa --manifest-template config/app.webmanifest --background-color "#17324d" logo.svg public
+java -jar app-icons-0.13.0-cli.jar --check --pwa --manifest-template config/app.webmanifest --background-color "#17324d" logo.svg public
 ```
 
 </div>
@@ -196,7 +197,7 @@ java -jar app-icons-0.12.0-cli.jar --check --pwa --manifest-template config/app.
 <div dir="ltr">
 
 ```shell
-java -jar app-icons-0.12.0-cli.jar --preview logo.svg output
+java -jar app-icons-0.13.0-cli.jar --preview logo.svg output
 ```
 
 </div>
@@ -239,9 +240,9 @@ java -jar app-icons-0.12.0-cli.jar --preview logo.svg output
 <div dir="ltr">
 
 ```shell
-java -jar app-icons-0.12.0-cli.jar --config config/icons.json
-java -jar app-icons-0.12.0-cli.jar --check --config config/icons.json
-java -jar app-icons-0.12.0-cli.jar --clean --config config/icons.json
+java -jar app-icons-0.13.0-cli.jar --config config/icons.json
+java -jar app-icons-0.13.0-cli.jar --check --config config/icons.json
+java -jar app-icons-0.13.0-cli.jar --clean --config config/icons.json
 ```
 
 </div>
@@ -258,10 +259,10 @@ java -jar app-icons-0.12.0-cli.jar --clean --config config/icons.json
 
 ```shell
 # أيقونات سطح المكتب
-java -jar app-icons-0.12.0-cli.jar --check logo.svg output
+java -jar app-icons-0.13.0-cli.jar --check logo.svg output
 
 # أيقونات الويب وملف manifest.webmanifest
-java -jar app-icons-0.12.0-cli.jar --check --pwa "My App.svg" public
+java -jar app-icons-0.13.0-cli.jar --check --pwa "My App.svg" public
 ```
 
 </div>
@@ -288,7 +289,7 @@ java -jar app-icons-0.12.0-cli.jar --check --pwa "My App.svg" public
 <div dir="ltr">
 
 ```shell
-java -jar app-icons-0.12.0-cli.jar --android --clean logo.svg app/src/main/res
+java -jar app-icons-0.13.0-cli.jar --android --clean logo.svg app/src/main/res
 ```
 
 </div>
@@ -326,7 +327,7 @@ preview.html text eol=lf
 <dependency>
     <groupId>io.github.mohamedsalah-13</groupId>
     <artifactId>app-icons</artifactId>
-    <version>0.12.0</version>
+    <version>0.13.0</version>
 </dependency>
 ```
 
@@ -337,7 +338,7 @@ preview.html text eol=lf
 <div dir="ltr">
 
 ```kotlin
-implementation("io.github.mohamedsalah-13:app-icons:0.12.0")
+implementation("io.github.mohamedsalah-13:app-icons:0.13.0")
 ```
 
 </div>
@@ -390,7 +391,7 @@ public class AppIcon {
 <div dir="ltr">
 
 ```
-java -cp "%USERPROFILE%\.m2\repository\io\github\mohamedsalah-13\app-icons\0.12.0\app-icons-0.12.0.jar" packaging\AppIcon.java .
+java -cp "%USERPROFILE%\.m2\repository\io\github\mohamedsalah-13\app-icons\0.13.0\app-icons-0.13.0.jar" packaging\AppIcon.java .
 ```
 
 </div>
