@@ -36,7 +36,7 @@ public final class Main {
         if (args.length == 1 && ("--help".equals(args[0]) || "-h".equals(args[0]))) {
             System.out.println(USAGE);
             System.out.println("Writes app.ico, app.icns, app.png (512px) and png/icon-<size>.png.");
-            System.out.println("--pwa writes web icons, maskable icons, apple-touch-icon.png and manifest.webmanifest.");
+            System.out.println("--pwa writes web icons, maskable icons, favicon.ico, apple-touch-icon.png and manifest.webmanifest.");
             System.out.println("--android writes legacy and adaptive launcher icons into an Android res directory.");
             System.out.println("--foreground supplies a separate adaptive foreground SVG (default: input SVG).");
             System.out.println("--monochrome supplies a separate themed icon SVG (default: adaptive foreground).");

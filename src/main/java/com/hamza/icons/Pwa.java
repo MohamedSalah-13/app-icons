@@ -6,6 +6,9 @@ import java.awt.image.BufferedImage;
 import java.util.Locale;
 
 final class Pwa {
+    /** A browser tab at 100% and 200% display scaling, and a site pinned to the Windows taskbar or desktop. */
+    static final int[] FAVICON_SIZES = {16, 32, 48};
+
     private Pwa() {
     }
 

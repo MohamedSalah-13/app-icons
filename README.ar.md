@@ -101,20 +101,25 @@ java -jar app-icons-0.11.1-cli.jar --pwa "My App.svg" public
 |---|---|
 | `icon-192.png` و`icon-512.png` | أيقونتان بالشفافية الأصلية |
 | `maskable-192.png` و`maskable-512.png` | خلفية بيضاء معتمة والشعار بالكامل داخل دائرة القص الآمنة |
+| `favicon.ico` | أيقونة تبويب المتصفح بمقاسات 16 و32 و48 بكسل، بالشفافية الأصلية |
 | `apple-touch-icon.png` | أيقونة شاشة iOS الرئيسية بمقاس 180×180 وخلفية بيضاء |
 | `manifest.webmanifest` | اسم التطبيق من اسم ملف SVG، ووضع العرض `standalone`، ومسارات نسبية للأيقونات |
 
 ضع الملفات بجوار صفحة بدء التطبيق. يشير `start_url` و`scope` إلى مجلد الـmanifest نفسه (`./`)،
-فيدعم النشر تحت مسار فرعي. أضف الوسمين التاليين داخل `<head>` في صفحة البدء:
+فيدعم النشر تحت مسار فرعي. أضف الوسوم الثلاثة التالية داخل `<head>` في صفحة البدء:
 
 <div dir="ltr">
 
 ```html
 <link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 ```
 
 </div>
+
+تطلب المتصفحات أيضًا `/favicon.ico` من جذر الموقع دون أي وسم، لذا ضع الملفات في الجذر إن أمكن.
+إذا كان في مجلد المخرجات ملف `favicon.ico` من قبل، فسيُستبدل مثل باقي المخرجات.
 
 ### تخصيص قالب PWA وخلفية الأيقونات
 

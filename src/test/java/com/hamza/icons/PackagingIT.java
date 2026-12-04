@@ -143,6 +143,12 @@ class PackagingIT {
         assertEquals(180, apple.getHeight());
         assertEquals(0xffff0000, apple.getRGB(0, 0));
         assertEquals(0xffffffff, apple.getRGB(179, 0));
+        byte[] favicon = Files.readAllBytes(out.resolve("favicon.ico"));
+        int[] sides = {16, 32, 48};
+        assertEquals(sides.length, favicon[4], "frames in favicon.ico");
+        for (int i = 0; i < sides.length; i++) {
+            assertEquals(sides[i], favicon[6 + 16 * i], "side of frame " + i);
+        }
         assertFalse(Files.exists(out.resolve("app.ico")));
     }
 

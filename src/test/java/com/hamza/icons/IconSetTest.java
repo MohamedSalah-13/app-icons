@@ -58,6 +58,19 @@ class IconSetTest {
     }
 
     @Test
+    void aPwaSetHasAFaviconAtTheBrowserSizesWithTheDrawingsTransparency() throws IOException {
+        List<Path> written = IconSet.of(TestIcon.DRAWING).pwa("App").write(root);
+
+        assertEquals(List.of("icon-192.png", "maskable-192.png", "icon-512.png", "maskable-512.png", "favicon.ico",
+                        "apple-touch-icon.png", "manifest.webmanifest"),
+                written.stream().map(path -> root.relativize(path).toString()).toList());
+        assertArrayEquals(Ico.encode(TestIcon.DRAWING, 16, 32, 48),
+                Files.readAllBytes(root.resolve("favicon.ico")));
+        assertFalse(Files.readString(root.resolve("manifest.webmanifest")).contains("favicon"),
+                "the manifest lists only the PNG icons an install uses");
+    }
+
+    @Test
     void thePngsAreTheDrawingAtTheWindowSizes() throws IOException {
         IconSet.of(TestIcon.DRAWING).pngs("img/icon-%d.png").write(root);
 
