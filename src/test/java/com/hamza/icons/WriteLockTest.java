@@ -1,5 +1,6 @@
 package com.hamza.icons;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -22,8 +23,9 @@ class WriteLockTest {
     @TempDir
     Path root;
 
-    private Path lockFile() {
-        return root.resolve(GeneratedFiles.LOCK);
+    @AfterEach
+    void removeLockFile() throws IOException {
+        Files.deleteIfExists(WriteLock.path(root));
     }
 
     private IconSet icons() {
@@ -35,28 +37,41 @@ class WriteLockTest {
     }
 
     @Test
-    void aLockFileLeftByAKilledRunDoesNotBlockTheNextOne() throws IOException {
-        Files.writeString(lockFile(), "process 999999 left-behind");
+    void lockFilesLeftByKilledRunsDoNotBlockTheNextOne() throws IOException {
+        Files.writeString(WriteLock.path(root), "process 999999");
+        // What versions before this lock left in the output folder.
+        Files.writeString(root.resolve(GeneratedFiles.LOCK), "");
 
         icons().writeTracked(root, catalog(), Set.of(), false);
 
         assertTrue(Files.isRegularFile(root.resolve("icon.png")));
-        assertFalse(Files.exists(lockFile()));
+        assertEquals("", Files.readString(WriteLock.path(root)));
     }
 
     @Test
     void aFailedWriteReleasesTheLock() throws IOException {
         // The catalog does not list the output, so recording it fails after the lock is taken.
         assertThrows(IllegalArgumentException.class, () -> icons().writeTracked(root, Set.of(), Set.of(), false));
-        assertFalse(Files.exists(lockFile()));
 
         icons().writeTracked(root, catalog(), Set.of(), false);
         assertTrue(Files.isRegularFile(root.resolve("icon.png")));
     }
 
     @Test
+    void theLockFileStaysOutOfTheOutputFolder() throws IOException {
+        icons().writeTracked(root, catalog(), Set.of(), false);
+
+        try (var files = Files.list(root)) {
+            assertEquals(Set.of(root.resolve("icon.png"), root.resolve(GeneratedFiles.NAME)),
+                    Set.copyOf(files.toList()));
+        }
+        assertEquals(WriteLock.path(root), WriteLock.path(root.resolve(".")));
+    }
+
+    @Test
     void aRunInAnotherProcessBlocksWritingUntilItEnds() throws Exception {
         Process holder = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+                "-Djava.io.tmpdir=" + System.getProperty("java.io.tmpdir"),
                 "-cp", location(WriteLock.class) + File.pathSeparator + location(Holder.class),
                 Holder.class.getName(), root.toString())
                 .redirectErrorStream(true).start();
@@ -75,7 +90,6 @@ class WriteLockTest {
             assertTrue(holder.waitFor(30, TimeUnit.SECONDS));
         }
         assertEquals(0, holder.exitValue());
-        assertFalse(Files.exists(lockFile()));
 
         icons().writeTracked(root, catalog(), Set.of(), false);
         assertTrue(Files.isRegularFile(root.resolve("icon.png")));

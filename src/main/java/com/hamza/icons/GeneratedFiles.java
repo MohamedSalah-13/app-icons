@@ -22,6 +22,7 @@ import static java.nio.file.LinkOption.NOFOLLOW_LINKS;
 /** Portable ownership record. Only names supplied by the generator can become deletion targets. */
 final class GeneratedFiles {
     static final String NAME = ".app-icons-generated";
+    /** The lock file earlier versions kept in the output folder; never a generated output. */
     static final String LOCK = ".app-icons-write.lock";
     private static final String HEADER = "app-icons generated files v1";
     final Path index;
