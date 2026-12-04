@@ -44,7 +44,7 @@ To build from source, run `mvn verify` from the project root. The jar is written
 
 The CLI jar bundles the JSVG library. The command creates `app.ico` and `app.icns` inside `output`,
 a 512 `app.png`, and seven images inside `png/` named like `icon-16.png` and `icon-256.png`.
-It prints the path of each file once it is written. The `--help` option shows the usage.
+It prints the path of each file once it is written. The `--help` option shows the usage, and `--version` prints the version.
 
 Generation compares each file's content byte by byte and writes only the files that are missing or different,
 so files that already match keep their modification times. The CLI still prints the paths of all outputs on success.
