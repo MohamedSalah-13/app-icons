@@ -93,16 +93,21 @@ java -jar app-icons-0.11.1-cli.jar --pwa "My App.svg" public
 |---|---|
 | `icon-192.png` and `icon-512.png` | Two icons with the original transparency |
 | `maskable-192.png` and `maskable-512.png` | Opaque white background, with the whole logo inside the safe crop circle |
+| `favicon.ico` | Browser tab icon at 16, 32 and 48 pixels, with the original transparency |
 | `apple-touch-icon.png` | iOS home screen icon, 180×180 on a white background |
 | `manifest.webmanifest` | App name from the SVG file name, `standalone` display mode, and relative icon paths |
 
 Put the files next to the app's start page. `start_url` and `scope` point to the manifest's own folder (`./`),
-so deployment under a sub-path works. Add these two tags inside the start page's `<head>`:
+so deployment under a sub-path works. Add these three tags inside the start page's `<head>`:
 
 ```html
 <link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 ```
+
+Browsers also request `/favicon.ico` from the site root without any tag, so put the files at the root when you can.
+A `favicon.ico` already in the output folder is replaced, like every other output.
 
 ### Customizing the PWA template and icon background
 

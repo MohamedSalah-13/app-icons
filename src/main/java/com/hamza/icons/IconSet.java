@@ -152,7 +152,10 @@ public final class IconSet {
         return this;
     }
 
-    /** Adds web and maskable icons, an Apple touch icon, and a manifest rooted at the output directory. */
+    /**
+     * Adds web and maskable icons, an Apple touch icon, a {@code favicon.ico}, and a manifest rooted at the output
+     * directory.
+     */
     public IconSet pwa(String appName) {
         return pwa(appName, Color.WHITE, null);
     }
@@ -161,6 +164,9 @@ public final class IconSet {
      * Adds a PWA set with an opaque background for the maskable and Apple touch icons.
      * An optional JSON object supplies manifest fields; the generated top-level icons array
      * replaces the template's array. Passing a template requires Gson.
+     *
+     * <p>The set includes {@code favicon.ico} at 16, 32 and 48 pixels with the drawing's own transparency: browsers
+     * ask a site's root for it even when no page links to it.
      */
     public IconSet pwa(String appName, Color background, String manifestTemplate) {
         Objects.requireNonNull(appName, "appName");
@@ -180,6 +186,7 @@ public final class IconSet {
         }
         String defaults = Pwa.manifest(appName, entries.toString(), background);
         String manifest = template == null ? defaults : template.merge(defaults);
+        ico("favicon.ico", Pwa.FAVICON_SIZES);
         file("apple-touch-icon.png", () -> Pwa.appleTouchPng(drawing, background));
         return file("manifest.webmanifest", () -> manifest.getBytes(StandardCharsets.UTF_8));
     }
