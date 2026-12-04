@@ -79,7 +79,7 @@ jobs:
           - os: ubuntu-latest
             check: Check Windows PWA icons and preview on Linux
           - os: macos-latest
-            check: Open app.icns on macOS
+            check: Check app.icns and the iOS icon set on macOS
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
@@ -103,6 +103,33 @@ jobs:
           java -jar target/platform-check/*-cli.jar .github/fixtures/ci-icon.svg target/desktop
           iconutil -c iconset -o target/app.iconset target/desktop/app.icns
           test -s target/app.iconset/icon_512x512@2x.png
+
+      - name: Compile the iOS app icon set with Xcode's actool
+        if: runner.os == 'macOS'
+        run: |
+          app=target/ios-sample
+          catalog="$app/Assets.xcassets"
+          mkdir -p "$catalog"
+          # The catalog's own Contents.json, as Xcode writes it for a new asset catalog.
+          cat > "$catalog/Contents.json" <<'EOF'
+          {
+            "info" : {
+              "author" : "xcode",
+              "version" : 1
+            }
+          }
+          EOF
+          java -jar target/platform-check/*-cli.jar --ios .github/fixtures/ci-icon.svg "$catalog/AppIcon.appiconset"
+          xcrun actool "$catalog" --compile "$app" --platform iphoneos --minimum-deployment-target 15.0 \
+            --app-icon AppIcon --output-partial-info-plist "$app/icon.plist" \
+            --output-format human-readable-text --warnings --errors > "$app/actool.log"
+          cat "$app/actool.log"
+          # An unnamed file in the set, the ownership record included, would show up here as a warning.
+          if grep -Eqi 'warning|error' "$app/actool.log"; then
+            exit 1
+          fi
+          test -s "$app/Assets.car"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName' "$app/icon.plist")" = AppIcon
 
       - name: Compile and link Android launcher resources
         if: runner.os == 'Linux'

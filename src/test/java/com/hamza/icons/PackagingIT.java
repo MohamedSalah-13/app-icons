@@ -153,6 +153,58 @@ class PackagingIT {
     }
 
     @Test
+    void standaloneCliWritesAnXcodeAppIconSetAndNamesTheFilesXcodeWouldWarnAbout() throws Exception {
+        String jar = System.getProperty("cliJar");
+        Files.writeString(folder.resolve("logo.svg"), SVG);
+        Path set = Files.createDirectories(folder.resolve("ios/Runner/Assets.xcassets/AppIcon.appiconset"));
+        Path earlier = Files.writeString(set.resolve("Icon-App-20x20@1x.png"), "an earlier icon size");
+        String[] generate = {"-jar", jar, "--ios", "--background-color", "#17324d", "logo.svg", set.toString()};
+
+        String output = run(0, "java", generate);
+        assertTrue(output.contains("Delete them if they belong to the earlier icon")
+                && output.contains("  " + earlier), output);
+        assertEquals("an earlier icon size", Files.readString(earlier));
+        var image = ImageIO.read(set.resolve("AppIcon-1024.png").toFile());
+        assertEquals(1024, image.getWidth());
+        assertFalse(image.getColorModel().hasAlpha());
+        assertEquals(0xffff0000, image.getRGB(0, 0));
+        assertEquals(0xff17324d, image.getRGB(1023, 0));
+        var contents = new GsonBuilder().setStrictness(Strictness.STRICT).create()
+                .fromJson(Files.readString(set.resolve("Contents.json")), JsonObject.class);
+        var images = contents.getAsJsonArray("images");
+        assertEquals(1, images.size());
+        assertEquals("AppIcon-1024.png", images.get(0).getAsJsonObject().get("filename").getAsString());
+        assertEquals("1024x1024", images.get(0).getAsJsonObject().get("size").getAsString());
+
+        Files.delete(earlier);
+        assertFalse(run(0, "java", generate).contains("Delete them"));
+        Files.writeString(folder.resolve("icons.json"), """
+                {"input": "logo.svg", "output": "ios/Runner/Assets.xcassets/AppIcon.appiconset",
+                 "ios": true, "background-color": "#17324d"}
+                """);
+        assertTrue(run(0, "java", "-jar", jar, "--check", "--config", "icons.json").contains("All expected files match."));
+        try (var files = Files.list(set)) {
+            assertEquals(Set.of(set.resolve("AppIcon-1024.png"), set.resolve("Contents.json"),
+                    set.resolve(".app-icons-generated")), Set.copyOf(files.toList()));
+        }
+    }
+
+    @Test
+    void standaloneCliWritesIosIconsOnlyIntoAnAppIconSetOfTheirOwn() throws Exception {
+        String jar = System.getProperty("cliJar");
+        Files.writeString(folder.resolve("logo.svg"), SVG);
+        Path ios = Files.createDirectory(folder.resolve("ios"));
+        String wrongFolder = run(2, "java", "-jar", jar, "--ios", "logo.svg", "ios");
+        assertTrue(wrongFolder.contains("the output directory is the app icon set itself"), wrongFolder);
+        String combined = run(2, "java", "-jar", jar, "--ios", "--pwa", "logo.svg", "AppIcon.appiconset");
+        assertTrue(combined.contains("cannot be combined with --android, --pwa or --preview"), combined);
+        try (var files = Files.list(ios)) {
+            assertEquals(0, files.count());
+        }
+        assertFalse(Files.exists(folder.resolve("AppIcon.appiconset")));
+    }
+
+    @Test
     void pwaTemplateKeepsNestedFieldsAndCheckUsesTheSameInputs() throws Exception {
         String jar = System.getProperty("cliJar");
         Files.writeString(folder.resolve("logo.svg"), SVG);

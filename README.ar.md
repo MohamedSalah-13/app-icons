@@ -88,6 +88,29 @@ java -jar app-icons-0.12.0-cli.jar --check --android --foreground mark.svg --bac
 وكذلك تعريف المورد نفسه في `values-mdpi`. يعامل الفحص `mdpi` و`mdpi-v4` و`160dpi` كإعداد واحد،
 كما يفعل AAPT2، ويسمح بموارد لها إعداد مختلف مثل `mdpi-v5` أو `night-mdpi`. يذكر التشخيص اسم المورد والمسارين المتعارضين.
 
+### أيقونات iOS من سطر الأوامر
+
+بعد تنزيل ملف الـCLI، مرّر مجلد أيقونة التطبيق داخل الـasset catalog كمجلد الإخراج، مثل
+`ios/Runner/Assets.xcassets/AppIcon.appiconset` في تطبيق Flutter:
+
+<div dir="ltr">
+
+```shell
+java -jar app-icons-0.12.0-cli.jar --ios --background-color "#17324d" logo.svg ios/Runner/Assets.xcassets/AppIcon.appiconset
+java -jar app-icons-0.12.0-cli.jar --check --ios --background-color "#17324d" logo.svg ios/Runner/Assets.xcassets/AppIcon.appiconset
+```
+
+</div>
+
+يكتب الأمر ملفين: `AppIcon-1024.png`، وهو الرسم كاملًا بمقاس 1024×1024 على لون الخلفية (الأبيض افتراضيًا)،
+و`Contents.json` الذي يشير إليه. يولّد Xcode 14 وما بعده كل المقاسات الأخرى من هذه الصورة الواحدة. الصورة بلا شفافية،
+لأن App Store يرفض أيقونة تطبيق فيها شفافية، ويدوّر iOS زواياها بنفسه، لذا ارسم الأيقونة لتملأ المربع.
+
+يجب أن ينتهي اسم مجلد الإخراج بـ`.appiconset`، ويعمل `--ios` وحده دون `--android` أو `--pwa` أو `--preview`،
+لأن Xcode يحذّر من أي ملف آخر داخل المجلد. يُستبدل `Contents.json`، فلا تعود المقاسات المنفصلة التي كانت تسردها
+الأيقونة القديمة مستخدمة، مثل `Icon-App-20x20@1x.png` في Flutter. يذكر الأمر كل ملف منها بعد الكتابة؛ احذفها
+ليختفي تحذير Xcode.
+
 ### أيقونات PWA
 
 بعد تنزيل ملف الـCLI، شغّل الأمر التالي لتوليد أيقونات الويب وملف الـmanifest في مجلد النشر.
@@ -223,7 +246,7 @@ java -jar app-icons-0.12.0-cli.jar --clean --config config/icons.json
 
 </div>
 
-الحقلان `input` و`output` مطلوبان. تقبل `pwa` و`android` و`preview` قيمًا منطقية وافتراضها
+الحقلان `input` و`output` مطلوبان. تقبل `pwa` و`android` و`ios` و`preview` قيمًا منطقية وافتراضها
 `false`. تستخدم خيارات اللون والقالب وطبقات Android نفس شروط سطر الأوامر وقيمه الافتراضية.
 مع `--config` توضع خيارات التوليد داخل الملف، وتختار `--check` أو `--clean` وقت التشغيل.
 
@@ -400,7 +423,7 @@ ICONS.largest();                      // أكبر صورة، لنافذة «حو
 `Main.class::getResourceAsStream` تُكتب في البرنامج نفسه، فتقرأ موارده حتى من وحدة (module) لا تفتح
 حزمة الصور. المقاس الذي لا يوجد ملفه يُسجَّل تحذيرًا ويُتجاوز، فلا يتعطل تشغيل البرنامج بسبب أيقونة.
 
-### 3. أيقونة تطبيق Android
+### 3. أيقونة تطبيق Android وiOS
 
 من الرسم نفسه، داخل مجلد `res` للتطبيق (تطبيق Flutter مثلًا):
 
@@ -424,6 +447,21 @@ IconSet.of(icon)                                      // الأيقونة كام
   فتبقى العلامة داخل الـ 66 الوسطى. لو رُسمت الخلفية داخل الصورة لظهرت زواياها داخل القصّ.
 - العلامة نفسها تُعطى أيضًا كطبقة monochrome، وهي التي يلوّنها المشغّل ذو السمات بحسب شكلها فقط.
 - الاسم دائمًا `ic_launcher`، وهو ما يتوقعه Android و Flutter.
+
+وأيقونة تطبيق iOS تُكتب في مجلد أيقونة التطبيق داخل الـasset catalog:
+
+<div dir="ltr">
+
+```java
+IconSet.of(icon)
+        .iosAppIcon("ios/Runner/Assets.xcassets/AppIcon.appiconset", BACKGROUND)
+        .write(appRoot);
+```
+
+</div>
+
+- `iosAppIcon` يكتب `AppIcon-1024.png`، وهو الأيقونة كاملة بمقاس 1024 بكسل بلا شفافية، و`Contents.json` الذي يشير
+  إليها. يولّد Xcode 14 وما بعده المقاسات الأخرى. دون لون، تكون الخلفية بيضاء.
 
 ### 4. الرسم من ملف SVG
 

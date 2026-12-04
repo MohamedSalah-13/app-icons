@@ -46,7 +46,7 @@ final class ProjectConfig {
                         options.add("--" + key);
                         options.add(text(json, key));
                     }
-                    case "android", "pwa", "preview" -> {
+                    case "android", "ios", "pwa", "preview" -> {
                         if (json.peek() != JsonToken.BOOLEAN) {
                             throw new IllegalArgumentException("Expected boolean for " + key);
                         }

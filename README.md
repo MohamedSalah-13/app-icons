@@ -83,6 +83,26 @@ and so does the same resource defined in `values-mdpi`. The check treats `mdpi`,
 configuration, as AAPT2 does, and allows resources with a different configuration such as `mdpi-v5` or `night-mdpi`.
 The diagnostic names the resource and both conflicting paths.
 
+### iOS icons from the command line
+
+After downloading the CLI jar, pass the app icon set in the app's asset catalog as the output folder, such as
+`ios/Runner/Assets.xcassets/AppIcon.appiconset` in a Flutter app:
+
+```shell
+java -jar app-icons-0.12.0-cli.jar --ios --background-color "#17324d" logo.svg ios/Runner/Assets.xcassets/AppIcon.appiconset
+java -jar app-icons-0.12.0-cli.jar --check --ios --background-color "#17324d" logo.svg ios/Runner/Assets.xcassets/AppIcon.appiconset
+```
+
+The command writes two files: `AppIcon-1024.png`, the whole drawing at 1024×1024 on the background color (white by
+default), and `Contents.json`, which names it. Xcode 14 and newer make every other size from that one image. The image
+has no transparency, which the App Store refuses in an app icon, and iOS rounds its corners itself, so draw the icon
+to fill the square.
+
+The output folder's name must end in `.appiconset`, and `--ios` runs on its own, without `--android`, `--pwa` or
+`--preview`: Xcode warns about any other file in the set. `Contents.json` is replaced, so the separate sizes an older
+icon listed, such as Flutter's `Icon-App-20x20@1x.png`, are no longer used. The command names each of them after
+writing; delete them to clear Xcode's warnings.
+
 ### PWA icons
 
 After downloading the CLI jar, run the following command to generate the web icons and the manifest in the
@@ -193,7 +213,7 @@ java -jar app-icons-0.12.0-cli.jar --check --config config/icons.json
 java -jar app-icons-0.12.0-cli.jar --clean --config config/icons.json
 ```
 
-`input` and `output` are required. `pwa`, `android` and `preview` take boolean values and default to
+`input` and `output` are required. `pwa`, `android`, `ios` and `preview` take boolean values and default to
 `false`. The color, template and Android layer options follow the same rules and defaults as on the command line.
 With `--config`, the generation options go in the file, and `--check` or `--clean` is chosen at run time.
 
@@ -341,7 +361,7 @@ ICONS.largest();                      // the largest image, for an "About" windo
 module that does not open the images package. A size whose file is missing is logged as a warning and skipped, so an
 icon never stops the program from starting.
 
-### 3. Android app icon
+### 3. Android and iOS app icons
 
 From the same drawing, into the app's `res` folder (a Flutter app, for example):
 
@@ -362,6 +382,17 @@ IconSet.of(icon)                                      // the full icon: the mark
   inside the image, its corners would show inside the crop.
 - The same mark is also given as the monochrome layer, which a themed launcher colors by its shape alone.
 - The name is always `ic_launcher`, which is what Android and Flutter expect.
+
+The iOS app's icon goes into the app icon set of its asset catalog:
+
+```java
+IconSet.of(icon)
+        .iosAppIcon("ios/Runner/Assets.xcassets/AppIcon.appiconset", BACKGROUND)
+        .write(appRoot);
+```
+
+- `iosAppIcon` writes `AppIcon-1024.png`, the full icon at 1024 pixels with no transparency, and the `Contents.json`
+  naming it. Xcode 14 and newer make the other sizes. Without a color, the background is white.
 
 ### 4. Drawing from an SVG file
 

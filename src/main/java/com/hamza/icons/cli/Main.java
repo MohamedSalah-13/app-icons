@@ -13,12 +13,13 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 /** Command-line entry point for the standalone CLI jar. */
 public final class Main {
     private static final String USAGE = "Usage: java -jar app-icons-<version>-cli.jar [--check | --clean] [--preview] "
-            + "[--android [--foreground <file.svg>] [--monochrome <file.svg>]] [--pwa [--manifest-template <file>]] "
+            + "[--android [--foreground <file.svg>] [--monochrome <file.svg>]] [--pwa [--manifest-template <file>]] [--ios] "
             + "[--background-color <#RRGGBB>] <input.svg> <output-directory>\n"
             + "   or: java -jar app-icons-<version>-cli.jar [--check | --clean] --config <project.json>";
 
@@ -38,11 +39,13 @@ public final class Main {
             System.out.println("Writes app.ico, app.icns, app.png (512px) and png/icon-<size>.png.");
             System.out.println("--pwa writes web icons, maskable icons, favicon.ico, apple-touch-icon.png and manifest.webmanifest.");
             System.out.println("--android writes legacy and adaptive launcher icons into an Android res directory.");
+            System.out.println("--ios writes AppIcon-1024.png and Contents.json into an Xcode app icon set: the output directory,");
+            System.out.println("      such as ios/Runner/Assets.xcassets/AppIcon.appiconset. It runs alone, without --android, --pwa or --preview.");
             System.out.println("--foreground supplies a separate adaptive foreground SVG (default: input SVG).");
             System.out.println("--monochrome supplies a separate themed icon SVG (default: adaptive foreground).");
             System.out.println("--preview writes a self-contained preview.html with Android views when --android is set.");
             System.out.println("--manifest-template preserves custom manifest fields and replaces the top-level icons array.");
-            System.out.println("--background-color sets the Android adaptive, maskable and Apple touch backgrounds (default: #ffffff).");
+            System.out.println("--background-color sets the Android adaptive, maskable, Apple touch and iOS app icon backgrounds (default: #ffffff).");
             System.out.println("--check compares expected files without writing. Exit 0 for a match, 1 for differences or errors.");
             System.out.println("--check also reports STALE files from earlier generations.");
             System.out.println("--clean generates the selected outputs and removes unchanged, previously generated stale files.");
@@ -103,7 +106,11 @@ public final class Main {
                 }
                 System.out.println("All expected files match.");
             } else {
-                icons.writeTracked(output, catalog, inputs, options.clean()).forEach(System.out::println);
+                List<Path> written = icons.writeTracked(output, catalog, inputs, options.clean());
+                written.forEach(System.out::println);
+                if (options.ios()) {
+                    reportUnlistedFiles(output, written);
+                }
             }
             return 0;
         } catch (IOException | IllegalArgumentException e) {
@@ -125,12 +132,30 @@ public final class Main {
         }
     }
 
+    /** Xcode warns about each file in an app icon set that its Contents.json does not name, such as an older icon's sizes. */
+    private static void reportUnlistedFiles(Path appiconset, List<Path> written) throws IOException {
+        Set<Path> names = new HashSet<>();
+        written.forEach(path -> names.add(path.getFileName()));
+        List<Path> unlisted;
+        try (var files = Files.list(appiconset)) {
+            unlisted = files.filter(file -> !names.contains(file.getFileName()))
+                    .filter(file -> !file.getFileName().toString().startsWith("."))
+                    .sorted()
+                    .toList();
+        }
+        if (!unlisted.isEmpty()) {
+            System.err.println("app-icons: Contents.json does not name these files, so Xcode warns about each of them."
+                    + " Delete them if they belong to the earlier icon:");
+            unlisted.forEach(file -> System.err.println("  " + file));
+        }
+    }
+
     private static Set<Path> allOutputPaths(Path root) {
         // Enumerate the same presets without rendering. A tracking file cannot authorize arbitrary paths.
         IconDrawing drawing = (g, size) -> {};
         var catalog = IconSet.of(drawing);
         desktop(catalog).pwa("App").androidLauncher("").androidAdaptive("", drawing, Color.WHITE, Color.WHITE, drawing)
-                .preview(Color.WHITE);
+                .preview(Color.WHITE).iosAppIcon("");
         return Set.copyOf(catalog.outputPaths(root));
     }
 
@@ -139,7 +164,7 @@ public final class Main {
     }
 
     private record Options(Path input, Path output, boolean pwa, boolean check, boolean clean, boolean preview,
-                           boolean android, Path foreground, Path monochrome, Path template, Color background, Path config) {
+                           boolean android, boolean ios, Path foreground, Path monochrome, Path template, Color background, Path config) {
         static Options parse(String[] args) throws IOException {
             List<String> invocation = List.of(args);
             int index = invocation.indexOf("--config");
@@ -179,7 +204,7 @@ public final class Main {
                     throw new IllegalArgumentException("Repeated option: " + arg);
                 }
                 switch (arg) {
-                    case "--pwa", "--check", "--clean", "--preview", "--android" -> { }
+                    case "--pwa", "--check", "--clean", "--preview", "--android", "--ios" -> { }
                     case "--foreground" -> foreground = Path.of(value(args, ++i, arg));
                     case "--monochrome" -> monochrome = Path.of(value(args, ++i, arg));
                     case "--manifest-template" -> template = Path.of(value(args, ++i, arg));
@@ -196,8 +221,14 @@ public final class Main {
             boolean pwa = flags.contains("--pwa");
             boolean preview = flags.contains("--preview");
             boolean android = flags.contains("--android");
+            boolean ios = flags.contains("--ios");
             if (flags.contains("--check") && flags.contains("--clean")) {
                 throw new IllegalArgumentException("--check and --clean cannot be combined");
+            }
+            if (ios && (android || pwa || preview)) {
+                // Xcode warns about every file in an app icon set that is not the icon.
+                throw new IllegalArgumentException("--ios writes into an app icon set of its own and cannot be combined"
+                        + " with --android, --pwa or --preview");
             }
             if (!android && foreground != null) {
                 throw new IllegalArgumentException("--foreground requires --android");
@@ -208,14 +239,23 @@ public final class Main {
             if (!pwa && template != null) {
                 throw new IllegalArgumentException("Manifest templates require --pwa");
             }
-            if (!pwa && !preview && !android && flags.contains("--background-color")) {
-                throw new IllegalArgumentException("Icon backgrounds require --android, --pwa or --preview");
+            if (!pwa && !preview && !android && !ios && flags.contains("--background-color")) {
+                throw new IllegalArgumentException("Icon backgrounds require --android, --ios, --pwa or --preview");
             }
             if (paths.size() != 2) {
                 throw new IllegalArgumentException("Expected the SVG path and output directory");
             }
-            return new Options(Path.of(paths.get(0)), Path.of(paths.get(1)), pwa, flags.contains("--check"), flags.contains("--clean"), preview,
-                    android, foreground, monochrome, template, background, config);
+            Path output = Path.of(paths.get(1));
+            if (ios) {
+                // Writing Contents.json anywhere else, such as the ios folder itself, would only add a stray file.
+                Path set = output.toAbsolutePath().normalize().getFileName();
+                if (set == null || !set.toString().toLowerCase(Locale.ROOT).endsWith(".appiconset")) {
+                    throw new IllegalArgumentException("With --ios, the output directory is the app icon set itself,"
+                            + " such as ios/Runner/Assets.xcassets/AppIcon.appiconset: " + output);
+                }
+            }
+            return new Options(Path.of(paths.get(0)), output, pwa, flags.contains("--check"), flags.contains("--clean"), preview,
+                    android, ios, foreground, monochrome, template, background, config);
         }
 
         private static String value(String[] args, int index, String option) {
@@ -231,10 +271,13 @@ public final class Main {
             if (android) {
                 icons.androidLauncher("").androidAdaptive("", foregroundDrawing, background, background, monochromeDrawing);
             }
+            if (ios) {
+                icons.iosAppIcon("", background);
+            }
             if (pwa) {
                 String name = input.getFileName().toString().replaceFirst("(?i)\\.svg$", "").strip();
                 icons.pwa(name.isEmpty() ? "App" : name, background, manifestTemplate);
-            } else if (!preview && !android) {
+            } else if (!preview && !android && !ios) {
                 desktop(icons);
             }
             if (preview) {

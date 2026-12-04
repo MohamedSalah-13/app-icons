@@ -6,6 +6,7 @@ import org.junit.jupiter.api.condition.EnabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 
 import javax.imageio.ImageIO;
+import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.RandomAccessFile;
@@ -68,6 +69,45 @@ class IconSetTest {
                 Files.readAllBytes(root.resolve("favicon.ico")));
         assertFalse(Files.readString(root.resolve("manifest.webmanifest")).contains("favicon"),
                 "the manifest lists only the PNG icons an install uses");
+    }
+
+    @Test
+    void anIosAppIconIsTheWholeDrawingOpaqueAt1024WithTheContentsXcodeWrites() throws IOException {
+        String setPath = "ios/Runner/Assets.xcassets/AppIcon.appiconset";
+        List<Path> written = IconSet.of(TestIcon.DRAWING).iosAppIcon(setPath, new Color(0x17324D)).write(root);
+
+        Path set = root.resolve(setPath);
+        assertEquals(List.of(set.resolve("AppIcon-1024.png"), set.resolve("Contents.json")), written);
+        BufferedImage image = ImageIO.read(set.resolve("AppIcon-1024.png").toFile());
+        assertEquals(1024, image.getWidth());
+        assertEquals(1024, image.getHeight());
+        assertFalse(image.getColorModel().hasAlpha(), "the App Store refuses an app icon with transparency");
+        assertEquals(0xff1d4ed8, image.getRGB(0, 0), "the drawing fills the square; iOS rounds the corners");
+        assertEquals(0xff17324d, image.getRGB(10, 1013), "the background shows where the drawing is transparent");
+        assertEquals("""
+                {
+                  "images" : [
+                    {
+                      "filename" : "AppIcon-1024.png",
+                      "idiom" : "universal",
+                      "platform" : "ios",
+                      "size" : "1024x1024"
+                    }
+                  ],
+                  "info" : {
+                    "author" : "xcode",
+                    "version" : 1
+                  }
+                }
+                """, Files.readString(set.resolve("Contents.json")));
+    }
+
+    @Test
+    void anIosAppIconNeedsAnOpaqueBackground() {
+        var icons = IconSet.of(TestIcon.DRAWING);
+        var error = assertThrows(IllegalArgumentException.class,
+                () -> icons.iosAppIcon("AppIcon.appiconset", new Color(0, 0, 0, 128)));
+        assertEquals("The icon background must be opaque", error.getMessage());
     }
 
     @Test
