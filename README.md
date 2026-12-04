@@ -1,97 +1,118 @@
 # app-icons
 
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.mohamedsalah-13/app-icons)](https://central.sonatype.com/artifact/io.github.mohamedsalah-13/app-icons)
+[![CI](https://github.com/MohamedSalah-13/app-icons/actions/workflows/ci.yml/badge.svg)](https://github.com/MohamedSalah-13/app-icons/actions/workflows/ci.yml)
+![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-مكتبة Java صغيرة تكتب ملفات أيقونة البرنامج كلها **من رسم واحد**، وتحمّلها على نوافذ JavaFX.
-كل برنامج يحتفظ برسمه فقط؛ كتابة `.ico` و `.icns` وصور PNG تُكتب مرة واحدة هنا بدل نسخها في كل مشروع.
+**English** | [العربية](README.ar.md)
 
-- **وقت تعديل الأيقونة** (`com.hamza.icons`): ترسم كل مقاس مستقلًا ثم تكتب ملف Windows ‏(`.ico`)،
-  وملف macOS ‏(`.icns`)، وصورة Linux، وصور نوافذ البرنامج.
-- **وقت التشغيل** (`com.hamza.icons.fx`): تضع الأيقونة بكل مقاساتها على النافذة والحوارات.
-- **من SVG** (`com.hamza.icons.svg`): لمن أيقونته ملف SVG لا رسم بالكود، كتطبيقات الويب؛ بلا متصفح.
-- تحتاج المكتبة Java 21 فأحدث ووحدة `java.desktop` من الـJDK. تحميل أيقونات النوافذ يحتاج JavaFX،
-  وقراءة SVG تحتاج JSVG.
+A small Java library that writes all of a program's icon files **from one drawing**, and loads them into JavaFX windows.
+Each program keeps only its drawing; writing `.ico`, `.icns` and PNG files is done once here instead of being copied
+into every project.
 
-## تحويل SVG من سطر الأوامر
+- **When the icon changes** (`com.hamza.icons`): draws every size separately, then writes the Windows file (`.ico`),
+  the macOS file (`.icns`), the Linux image, and the program's window images.
+- **At run time** (`com.hamza.icons.fx`): puts the icon, in all its sizes, on the window and its dialogs.
+- **From SVG** (`com.hamza.icons.svg`): for programs whose icon is an SVG file rather than code, such as web apps;
+  no browser needed.
+- The library needs Java 21 or newer and the JDK's `java.desktop` module. Loading window icons needs JavaFX,
+  and reading SVG needs JSVG.
 
-نزّل [ملف CLI للإصدار v0.11.1](https://github.com/MohamedSalah-13/app-icons/releases/download/v0.11.1/app-icons-0.11.1-cli.jar)، ثم شغّله باستخدام Java 21 فأحدث:
+## What's New
+
+**0.11.1**
+- The library is published on Maven Central as `io.github.mohamedsalah-13:app-icons`; no JitPack repository needed.
+- The license is now Apache 2.0, replacing the previous closed license.
+
+**0.10.7**
+- The `--config` option reads the generation settings from a JSON file.
+- PWA template shortcuts are checked for the required `name` and `url` fields.
+
+## Converting SVG from the command line
+
+Download the [CLI jar for v0.11.1](https://github.com/MohamedSalah-13/app-icons/releases/download/v0.11.1/app-icons-0.11.1-cli.jar),
+then run it with Java 21 or newer:
 
 ```shell
 java -jar app-icons-0.11.1-cli.jar logo.svg output
 ```
 
-للبناء من المصدر، شغّل `mvn verify` من جذر المشروع. ستجد الملف في `target/app-icons-0.11.1-cli.jar`.
+To build from source, run `mvn verify` from the project root. The jar is written to `target/app-icons-0.11.1-cli.jar`.
 
-يحمل ملف الـCLI مكتبة JSVG معه. ينشئ الأمر داخل `output` ملفّي `app.ico` و`app.icns`،
-وصورة `app.png` بمقاس 512، وسبع صور داخل `png/` بأسماء مثل `icon-16.png` و`icon-256.png`.
-يطبع مسار كل ملف بعد نجاح الكتابة. يعرض الخيار `--help` طريقة الاستخدام.
+The CLI jar bundles the JSVG library. The command creates `app.ico` and `app.icns` inside `output`,
+a 512 `app.png`, and seven images inside `png/` named like `icon-16.png` and `icon-256.png`.
+It prints the path of each file once it is written. The `--help` option shows the usage.
 
-يقارن التوليد محتوى كل ملف بالبايت ويكتب الملفات الناقصة أو المختلفة فقط،
-فتحتفظ الملفات المطابقة بمواعيد تعديلها. يظل الـCLI يطبع مسارات جميع المخرجات عند النجاح.
+Generation compares each file's content byte by byte and writes only the files that are missing or different,
+so files that already match keep their modification times. The CLI still prints the paths of all outputs on success.
 
-يمكن أن تكون المخرجات بجوار المدخلات. إذا طابق أحد مسارات الإخراج
-ملف الـSVG أو قالب الـmanifest أو صورة محلية يقرأها الرسم، يتوقف التوليد و`--check` برسالة
-تذكر المسارين قبل كتابة أي ملفات. اختر مجلد إخراج آخر أو غيّر اسم المصدر وحدّث مرجعه في الرسم.
+Outputs may sit next to the inputs. If an output path is the same as the SVG file, the manifest template,
+or a local image the drawing reads, generation and `--check` stop with a message naming both paths before
+writing any file. Choose another output folder, or rename the source and update its reference in the drawing.
 
-### أيقونات Android من سطر الأوامر
+### Android icons from the command line
 
-بعد تنزيل ملف الـCLI، مرّر مجلد موارد Android نفسه كمجلد الإخراج:
+After downloading the CLI jar, pass the Android resources folder itself as the output folder:
 
 ```shell
 java -jar app-icons-0.11.1-cli.jar --android --foreground mark.svg --background-color "#17324d" logo.svg app/src/main/res
 java -jar app-icons-0.11.1-cli.jar --check --android --foreground mark.svg --background-color "#17324d" logo.svg app/src/main/res
 ```
 
-يرسم `logo.svg` الأيقونة العادية في خمس كثافات من `mdpi` إلى `xxxhdpi`. يرسم `mark.svg` الطبقة الأمامية
-للأيقونة التكيفية، ويُكتب لون خلفيتها في `drawable/ic_launcher_background.xml`. عند حذف `--foreground`
-يُستخدم الرسم الرئيسي للطبقة الأمامية أيضًا، ولون الخلفية الافتراضي أبيض. تُقرأ الصور النسبية لكل SVG من مجلده.
-يخرج `--check` بالكود `1` إذا اختلف ملف أو غاب، ويترك المخرجات كما هي.
+`logo.svg` draws the legacy icon in five densities, from `mdpi` to `xxxhdpi`. `mark.svg` draws the foreground layer
+of the adaptive icon, and its background color is written to `drawable/ic_launcher_background.xml`. Without
+`--foreground`, the main drawing is also used for the foreground layer, and the default background color is white.
+Relative images in each SVG are read from that SVG's folder.
+`--check` exits with code `1` if a file differs or is missing, and leaves the outputs as they are.
 
-أضف `--monochrome mark-mono.svg` مع `--android` لتوليد طبقة مستقلة لأيقونة الثيم.
-ارسم الشعار على خلفية شفافة في مساحة 108×108 مثل الطبقة الأمامية، مع إبقاء الشعار داخل المنطقة الآمنة.
-يولّد الخيار ملفات `ic_launcher_monochrome.png` في الكثافات الخمس ويربطها بالأيقونة التكيفية.
-عند حذف الخيار تستخدم الأيقونة التكيفية طبقة `--foreground`. أضف نفس الخيار مع `--check` لفحص ملفات الطبقة،
-ومع `--preview` لمشاهدة شكلها بألوان ثيم تجريبية.
+Add `--monochrome mark-mono.svg` with `--android` to generate a separate layer for the themed icon.
+Draw the logo on a transparent background in a 108×108 area, like the foreground layer, keeping the logo inside the
+safe zone. The option generates `ic_launcher_monochrome.png` in the five densities and links it to the adaptive icon.
+Without the option, the adaptive icon uses the `--foreground` layer. Add the same option to `--check` to check the
+layer's files, and to `--preview` to see it in sample theme colors.
 
-يفحص `--android` أيضًا أسماء الموارد قبل التوليد أو المقارنة.
-مثلًا، وجود `mipmap-mdpi/ic_launcher.webp` يتعارض مع `mipmap-mdpi/ic_launcher.png` المولّد،
-وكذلك تعريف المورد نفسه في `values-mdpi`. يعامل الفحص `mdpi` و`mdpi-v4` و`160dpi` كإعداد واحد،
-كما يفعل AAPT2، ويسمح بموارد لها إعداد مختلف مثل `mdpi-v5` أو `night-mdpi`. يذكر التشخيص اسم المورد والمسارين المتعارضين.
+`--android` also checks resource names before generating or comparing.
+For example, an existing `mipmap-mdpi/ic_launcher.webp` conflicts with the generated `mipmap-mdpi/ic_launcher.png`,
+and so does the same resource defined in `values-mdpi`. The check treats `mdpi`, `mdpi-v4` and `160dpi` as one
+configuration, as AAPT2 does, and allows resources with a different configuration such as `mdpi-v5` or `night-mdpi`.
+The diagnostic names the resource and both conflicting paths.
 
-### أيقونات PWA
+### PWA icons
 
-بعد تنزيل ملف الـCLI، شغّل الأمر التالي لتوليد أيقونات الويب وملف الـmanifest في مجلد النشر.
+After downloading the CLI jar, run the following command to generate the web icons and the manifest in the
+deployment folder.
 
 ```shell
 java -jar app-icons-0.11.1-cli.jar --pwa "My App.svg" public
 ```
 
-| المخرجات داخل `public` | الاستخدام |
+| Output inside `public` | Use |
 |---|---|
-| `icon-192.png` و`icon-512.png` | أيقونتان بالشفافية الأصلية |
-| `maskable-192.png` و`maskable-512.png` | خلفية بيضاء معتمة والشعار بالكامل داخل دائرة القص الآمنة |
-| `apple-touch-icon.png` | أيقونة شاشة iOS الرئيسية بمقاس 180×180 وخلفية بيضاء |
-| `manifest.webmanifest` | اسم التطبيق من اسم ملف SVG، ووضع العرض `standalone`، ومسارات نسبية للأيقونات |
+| `icon-192.png` and `icon-512.png` | Two icons with the original transparency |
+| `maskable-192.png` and `maskable-512.png` | Opaque white background, with the whole logo inside the safe crop circle |
+| `apple-touch-icon.png` | iOS home screen icon, 180×180 on a white background |
+| `manifest.webmanifest` | App name from the SVG file name, `standalone` display mode, and relative icon paths |
 
-ضع الملفات بجوار صفحة بدء التطبيق. يشير `start_url` و`scope` إلى مجلد الـmanifest نفسه (`./`)،
-فيدعم النشر تحت مسار فرعي. أضف الوسمين التاليين داخل `<head>` في صفحة البدء:
+Put the files next to the app's start page. `start_url` and `scope` point to the manifest's own folder (`./`),
+so deployment under a sub-path works. Add these two tags inside the start page's `<head>`:
 
 ```html
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 ```
 
-### تخصيص قالب PWA وخلفية الأيقونات
+### Customizing the PWA template and icon background
 
-يقبل `--pwa` خيارين مستقلين. يقرأ `--manifest-template` ملف JSON بترميز UTF-8.
-مثال لملف `config/app.webmanifest`:
+`--pwa` accepts two independent options. `--manifest-template` reads a UTF-8 JSON file.
+An example `config/app.webmanifest`:
 
 ```json
 {
-  "name": "صندوق البريد",
-  "short_name": "البريد",
+  "name": "Mailbox",
+  "short_name": "Mail",
   "theme_color": "#17324d",
-  "shortcuts": [{"name": "الوارد", "url": "./inbox"}]
+  "shortcuts": [{"name": "Inbox", "url": "./inbox"}]
 }
 ```
 
@@ -100,44 +121,46 @@ java -jar app-icons-0.11.1-cli.jar --pwa --manifest-template config/app.webmanif
 java -jar app-icons-0.11.1-cli.jar --check --pwa --manifest-template config/app.webmanifest --background-color "#17324d" logo.svg public
 ```
 
-احتفظ بالقالب كملف مصدر مستقل عن المخرجات. يستبدل المولّد مصفوفة `icons` في المستوى الأعلى، ويحافظ على بقية
-حقول القالب، بما فيها أيقونات `shortcuts`، ويضيف القيم الافتراضية للحقول الناقصة. تُفسَّر الروابط النسبية
-في المتصفح نسبةً إلى مكان نشر `manifest.webmanifest`.
+Keep the template as a source file separate from the outputs. The generator replaces the top-level `icons` array,
+keeps the template's other fields, including the `shortcuts` icons, and adds defaults for missing fields. The browser
+resolves relative links against the location `manifest.webmanifest` is served from.
 
-يفحص التوليد و`--check` أنواع الحقول المعروفة قبل كتابة المخرجات أو مقارنتها.
-مثلًا، يتوقع `name` و`start_url` نصًا، ويتوقع `shortcuts` مصفوفة من الكائنات. إذا كانت قيمة
-`url` في أول اختصار رقمًا، يفشل الأمر بكود `1` وتذكر الرسالة `shortcuts[0].url` والنوع المتوقع `string`.
-تُحفظ الحقول المخصصة بقيمها، حتى داخل الاختصارات وأيقوناتها.
-يلزم وجود الحقلين النصيّين `name` و`url` في كل اختصار.
-إذا غاب رابط الاختصار الثاني مثلًا، يذكر الخطأ `shortcuts[1].url` في التوليد والفحص.
+Generation and `--check` validate the types of known fields before writing or comparing outputs.
+For example, `name` and `start_url` must be strings, and `shortcuts` must be an array of objects. If the first
+shortcut's `url` is a number, the command fails with code `1` and the message names `shortcuts[0].url` and the
+expected type `string`. Custom fields keep their values, even inside shortcuts and their icons.
+Every shortcut needs the string fields `name` and `url`.
+If the second shortcut's link is missing, for example, the error names `shortcuts[1].url` in both generation and check.
 
-يقبل `--background-color` لونًا معتمًا بصيغة `#RRGGBB` لخلفية أيقونات maskable وApple touch.
-اللون الافتراضي أبيض، وتحتفظ الأيقونات العادية بالشفافية الأصلية. إذا حدّد القالب `background_color`
-تُحفظ قيمته في الـmanifest، وإلا يكتب المولّد لون خلفية الأيقونات في هذا الحقل.
+`--background-color` takes an opaque `#RRGGBB` color for the background of the maskable and Apple touch icons.
+The default is white, and the regular icons keep their original transparency. If the template sets
+`background_color`, its value is kept in the manifest; otherwise the generator writes the icons' background color there.
 
-### معاينة الأيقونة محليًا
+### Previewing the icon locally
 
-يولّد `--preview` ملف `preview.html` داخل مجلد الإخراج:
+`--preview` generates a `preview.html` file inside the output folder:
 
 ```shell
 java -jar app-icons-0.11.1-cli.jar --preview logo.svg output
 ```
 
-افتح `output/preview.html` مباشرة في المتصفح. الصور مضمّنة في الصفحة، وتظهر الأيقونة الصغيرة
-بمقاسي 16 و32 بكسل، ونسخة Apple touch بمقاس 180، وأيقونة maskable بمقاس 192 بقصّ دائري وآخر مربع مستدير.
-يولّد `--preview` بمفرده صفحة المعاينة فقط. أضف `--pwa` لكتابة ملفات الويب معها،
-أو `--background-color "#17324d"` لمعاينة لون الخلفية. يقارن `--check --preview` الصفحة بالمحتوى المتوقع.
+Open `output/preview.html` directly in the browser. The images are embedded in the page, and it shows the small icon
+at 16 and 32 pixels, the 180 Apple touch version, and the 192 maskable icon with a circle crop and a rounded-square crop.
+`--preview` on its own generates only the preview page. Add `--pwa` to write the web files with it,
+or `--background-color "#17324d"` to preview the background color. `--check --preview` compares the page with the
+expected content.
 
-يعرض `--android --preview` الأيقونة العادية، والطبقة الأمامية فوق لون
-الخلفية بقصّ دائري ومربّع مستدير. تقدر تظهر أو تخفي دائرة المنطقة الآمنة بقطر 66dp من الصفحة.
-استخدم نفس خيارات `--foreground` والخلفية مع `--check` لفحص موارد Android والمعاينة معًا.
-عند الجمع مع `--pwa`، تظهر أيقونات Android والويب في صفحة واحدة.
+`--android --preview` shows the legacy icon, and the foreground layer over the background color with a circle crop
+and a rounded-square crop. The page can show or hide the 66dp safe-zone circle.
+Use the same `--foreground` and background options with `--check` to check the Android resources and the preview
+together. Combined with `--pwa`, the Android and web icons appear on one page.
 
-### إعدادات المشروع من ملف JSON
+### Project settings from a JSON file
 
-يدعم الإصدار `v0.10.7` الخيار `--config`. احفظ الإعدادات في Git، مثلًا في
-`config/icons.json`. المسارات النسبية الخمسة (`input` و`output` و`foreground` و`monochrome`
-و`manifest-template`) تبدأ من مجلد ملف الإعدادات. تظل مراجع الصور داخل كل SVG نسبية لمجلد الرسم نفسه.
+Version `v0.10.7` added the `--config` option. Keep the settings in Git, for example in
+`config/icons.json`. The five relative paths (`input`, `output`, `foreground`, `monochrome` and
+`manifest-template`) start from the settings file's folder. Image references inside each SVG stay relative to that
+drawing's own folder.
 
 ```json
 {
@@ -150,7 +173,7 @@ java -jar app-icons-0.11.1-cli.jar --preview logo.svg output
 }
 ```
 
-استخدم ملف الـCLI المنزّل مع نفس الإعدادات للتوليد والفحص والتنظيف.
+Use the downloaded CLI jar with the same settings to generate, check and clean.
 
 ```shell
 java -jar app-icons-0.11.1-cli.jar --config config/icons.json
@@ -158,46 +181,47 @@ java -jar app-icons-0.11.1-cli.jar --check --config config/icons.json
 java -jar app-icons-0.11.1-cli.jar --clean --config config/icons.json
 ```
 
-الحقلان `input` و`output` مطلوبان. تقبل `pwa` و`android` و`preview` قيمًا منطقية وافتراضها
-`false`. تستخدم خيارات اللون والقالب وطبقات Android نفس شروط سطر الأوامر وقيمه الافتراضية.
-مع `--config` توضع خيارات التوليد داخل الملف، وتختار `--check` أو `--clean` وقت التشغيل.
+`input` and `output` are required. `pwa`, `android` and `preview` take boolean values and default to
+`false`. The color, template and Android layer options follow the same rules and defaults as on the command line.
+With `--config`, the generation options go in the file, and `--check` or `--clean` is chosen at run time.
 
-### فحص الملفات في CI
+### Checking the files in CI
 
-استخدم ملف الـCLI المنزّل لفحص المخرجات المحفوظة في مشروعك.
+Use the downloaded CLI jar to check the outputs committed to your project.
 
 ```shell
-# أيقونات سطح المكتب
+# Desktop icons
 java -jar app-icons-0.11.1-cli.jar --check logo.svg output
 
-# أيقونات الويب وملف manifest.webmanifest
+# Web icons and manifest.webmanifest
 java -jar app-icons-0.11.1-cli.jar --check --pwa "My App.svg" public
 ```
 
-يقارن `--check` محتوى كل ملف متوقع بايتًا ببايت، ويتحقق من المخرجات القديمة المسجّلة. يقرأ الملفات الموجودة
-ويترك محتواها ومواعيد تعديلها كما هي، حتى لو كان مجلد الإخراج نفسه مفقودًا.
-كود الخروج `0` يعني التطابق. عند وجود فروق يطبع `MISSING` أو `DIFFERENT` أو `STALE` مع مسار كل ملف ويخرج
-بالكود `1`. أخطاء القراءة أو الرسم تفشل أيضًا بالكود `1`، وصيغة الأمر غير الصحيحة ترجع `2`.
+`--check` compares the content of each expected file byte by byte, and checks for recorded stale outputs. It reads the
+existing files and leaves their content and modification times as they are, even if the output folder itself is
+missing. Exit code `0` means everything matches. When there are differences it prints `MISSING`, `DIFFERENT` or
+`STALE` with each file's path and exits with code `1`. Read or drawing errors also fail with code `1`, and invalid
+command syntax returns `2`.
 
-يحفظ التوليد في مجلد الإخراج سجلًا اسمه `.app-icons-generated` فيه المسارات النسبية وبصمة SHA-256
-للملفات التي كتبها. احفظه في Git مع الأيقونات حتى يستطيع CI اكتشاف المخرجات القديمة بعد checkout.
-يعتمد السجل على مجلد الإخراج؛ استخدم مجلدًا مستقلًا لكل مجموعة أيقونات تُولَّد بخيارات مستقلة.
-في المجلدات القديمة يبدأ التتبّع عند أول كتابة أو تغيير لكل ملف. الملف الموجود مسبقًا والمطابق تمامًا
-يحتفظ بملكيته الأصلية، والملفات الإضافية خارج السجل يتجاهلها الفحص والتنظيف.
+Generation saves a record named `.app-icons-generated` in the output folder, holding the relative paths and SHA-256
+hashes of the files it wrote. Commit it to Git with the icons so CI can detect stale outputs after checkout.
+The record belongs to the output folder; use a separate folder for each icon set generated with independent options.
+In older folders, tracking starts the first time each file is written or changed. A pre-existing file that matches
+exactly keeps its original ownership, and extra files outside the record are ignored by check and clean.
 
-مثلًا، بعد إلغاء `--monochrome`، يعرض `--android --check` ملفات الطبقة القديمة بعلامة `STALE`.
-التوليد العادي يحتفظ بها في السجل وعلى القرص. لتحديث الأيقونات وإزالة المخرجات القديمة، شغّل الأمر التالي:
+For example, after dropping `--monochrome`, `--android --check` lists the old layer files as `STALE`.
+Regular generation keeps them in the record and on disk. To update the icons and remove stale outputs, run:
 
 ```shell
 java -jar app-icons-0.11.1-cli.jar --android --clean logo.svg app/src/main/res
 ```
 
-يحذف `--clean` الملفات المسجّلة التي ما زالت تطابق بصمتها فقط. إذا صادف ملفًا قديمًا معدّلًا أو مستخدمًا
-كمدخل، يتوقف ويذكر مساره. يمكنك نقل الملف المعدّل إلى اسم آخر للاحتفاظ به ثم إعادة الأمر.
-الخياران `--clean` و`--check` يُستخدمان في أمرين منفصلين.
+`--clean` deletes only recorded files that still match their hash. If it meets a stale file that was edited or is
+used as an input, it stops and names its path. You can move the edited file to another name to keep it, then rerun
+the command. `--clean` and `--check` are used in two separate commands.
 
-في جذر المستودع الذي تحفظ فيه المخرجات، أضف القواعد التالية إلى `.gitattributes` حتى تحتفظ
-الملفات النصية المولّدة بنهايات أسطر LF بعد Git checkout، بما في ذلك على Windows مع `core.autocrlf=true`.
+At the root of the repository where you keep the outputs, add the following rules to `.gitattributes` so the generated
+text files keep LF line endings after a Git checkout, including on Windows with `core.autocrlf=true`.
 
 ```gitattributes
 *.webmanifest text eol=lf
@@ -207,13 +231,13 @@ preview.html text eol=lf
 **/res/drawable/ic_launcher_background.xml text eol=lf
 ```
 
-إذا كنت تكتب موارد Android في مجلد اسمه غير `res`، عدّل المسارين ليتوافقا معه.
-للملفات المتتبّعة مسبقًا، نفّذ مثلًا `git add --renormalize -- app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml app/src/main/res/drawable/ic_launcher_background.xml`
-واحفظ التغيير مع `.gitattributes`.
+If you write Android resources to a folder not named `res`, adjust the two paths to match it.
+For files already tracked, run for example `git add --renormalize -- app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml app/src/main/res/drawable/ic_launcher_background.xml`
+and commit the change together with `.gitattributes`.
 
-## الاستخدام
+## Usage
 
-المكتبة منشورة على Maven Central، فلا تحتاج أي مستودع إضافي. في `pom.xml`:
+The library is published on Maven Central, so no extra repository is needed. In `pom.xml`:
 
 ```xml
 <dependency>
@@ -223,23 +247,23 @@ preview.html text eol=lf
 </dependency>
 ```
 
-وفي Gradle:
+In Gradle:
 
 ```kotlin
 implementation("io.github.mohamedsalah-13:app-icons:0.11.1")
 ```
 
-أول إصدار على Maven Central هو `0.11.1`. الإصدارات السابقة حتى `v0.11.0` متاحة من JitPack فقط بالإحداثيات القديمة
-`com.github.MohamedSalah-13:app-icons:<tag>`.
+The first version on Maven Central is `0.11.1`. Earlier versions up to `v0.11.0` are available only from JitPack,
+under the old coordinates `com.github.MohamedSalah-13:app-icons:<tag>`.
 
-عند استخدام Java Modules، أضف إلى `module-info.java` السطر `requires com.hamza.icons;`.
-إذا استعملت `SvgDrawing` فأضف أيضًا `requires com.github.weisj.jsvg;` وضع JSVG على
-الـmodule path وقت الترجمة والتشغيل. وإذا استعملت `AppIcons` فأضف `requires javafx.graphics;`
-أو وحدة JavaFX تتيحها لتطبيقك مثل `javafx.controls`.
+With Java Modules, add `requires com.hamza.icons;` to `module-info.java`.
+If you use `SvgDrawing`, also add `requires com.github.weisj.jsvg;` and put JSVG on the
+module path at compile and run time. If you use `AppIcons`, add `requires javafx.graphics;`,
+or a JavaFX module that makes it available to your application, such as `javafx.controls`.
 
-### 1. الرسم وكتابة الملفات
+### 1. Drawing and writing the files
 
-ملف واحد في المشروع، مثلًا `packaging/AppIcon.java`، فيه الرسم فقط:
+One file in the project, for example `packaging/AppIcon.java`, holding only the drawing:
 
 ```java
 import com.hamza.icons.IconDrawing;
@@ -248,80 +272,83 @@ import com.hamza.icons.IconSet;
 public class AppIcon {
     public static void main(String[] args) throws Exception {
         IconSet.of(IconDrawing.grid(256, AppIcon::draw))
-                .ico("packaging/app.ico")                       // مشغّل Windows والمثبّت
-                .icns("packaging/app.icns")                     // تطبيق macOS
-                .png("packaging/app.png", 512)                  // حزمة Linux
-                .pngs("src/main/resources/img/icon-%d.png")     // نوافذ البرنامج
+                .ico("packaging/app.ico")                       // Windows launcher and installer
+                .icns("packaging/app.icns")                     // macOS app
+                .png("packaging/app.png", 512)                  // Linux package
+                .pngs("src/main/resources/img/icon-%d.png")     // the program's windows
                 .write(java.nio.file.Path.of(args.length > 0 ? args[0] : "."))
                 .forEach(file -> System.out.println("wrote " + file));
     }
 
-    /** الرسم على شبكة 256؛ size هو المقاس الفعلي بالبكسل، وبه يُقرَّر ما يُحذف من التفاصيل. */
+    /** Draws on a 256 grid; size is the actual size in pixels, used to decide which details to drop. */
     static void draw(java.awt.Graphics2D g, int size) {
         boolean tiny = size <= 24;
         g.setColor(new java.awt.Color(0x1D4ED8));
         g.fill(new java.awt.geom.RoundRectangle2D.Double(8, 8, 240, 240, 64, 64));
         if (!tiny) {
-            // التفاصيل التي تتحول إلى ضبابية في المقاسات الصغيرة
+            // details that turn into blur at small sizes
         }
     }
 }
 ```
 
-يُشغَّل يدويًا عند تعديل الأيقونة فقط، من جذر المشروع، والملفات الناتجة تُحفظ في المستودع:
+Run it by hand only when the icon changes, from the project root; the generated files are committed to the repository:
 
 ```
 java -cp "%USERPROFILE%\.m2\repository\io\github\mohamedsalah-13\app-icons\0.11.1\app-icons-0.11.1.jar" packaging\AppIcon.java .
 ```
 
-الجار موجود في هذا المسار بعد أي بناء Maven للمشروع.
+The jar is at this path after any Maven build of the project.
 
-- `IconDrawing.grid(256, ...)` للرسم بإحداثيات ثابتة أيًّا كان المقاس. بدونها يستلم الرسم إحداثيات
-  البكسل مباشرة، وهذا ما يحتاجه رسم يريد خطوطًا على حدود البكسل في المقاسات الصغيرة.
-- لبرنامج له أكثر من أيقونة (عميل وخادم مثلًا): `IconSet` لكل رسم.
-- `ico(path, 16, 32, 48, 256)` لاختيار المقاسات، و `pngs(pattern, 16, 32)` كذلك.
-- مسارات الملفات نسبية إلى مجلد `write(root)`. يجهّز البرنامج كل الملفات أولًا، ثم يستبدل كل ملف
-  بإعادة تسمية ذرّية على نظام الملفات. إذا فشل استبدال ملف، يحاول استرجاع الملفات السابقة وحذف
-  الملفات الجديدة. ينطبق الاسترجاع على الأخطاء أثناء التشغيل؛ انقطاع الكهرباء أو إنهاء العملية
-  أثناء الاستبدال قد يترك بعض الملفات محدّثة.
+- `IconDrawing.grid(256, ...)` lets you draw in fixed coordinates whatever the size. Without it the drawing receives
+  pixel coordinates directly, which is what a drawing needs when it wants lines on pixel boundaries at small sizes.
+- For a program with more than one icon (a client and a server, for example): one `IconSet` per drawing.
+- `ico(path, 16, 32, 48, 256)` chooses the sizes, and so does `pngs(pattern, 16, 32)`.
+- File paths are relative to the `write(root)` folder. The program prepares all the files first, then replaces each
+  file with an atomic rename on the file system. If replacing a file fails, it tries to restore the previous files and
+  delete the new ones. Restoring covers errors at run time; a power cut or a killed process during the replacement
+  may leave some files updated.
 
-### 2. أيقونة النافذة
+### 2. The window icon
 
 ```java
 private static final AppIcons ICONS = AppIcons.load(Main.class::getResourceAsStream, "/img/icon-%d.png");
 
-ICONS.applyTo(stage);                 // النافذة الرئيسية
-ICONS.applyTo(dialog.getDialogPane().getScene().getWindow());   // الحوار لا يرث أيقونة مالكه
-ICONS.largest();                      // أكبر صورة، لنافذة «حول البرنامج»
+ICONS.applyTo(stage);                 // the main window
+ICONS.applyTo(dialog.getDialogPane().getScene().getWindow());   // a dialog does not inherit its owner's icon
+ICONS.largest();                      // the largest image, for an "About" window
 ```
 
-`Main.class::getResourceAsStream` تُكتب في البرنامج نفسه، فتقرأ موارده حتى من وحدة (module) لا تفتح
-حزمة الصور. المقاس الذي لا يوجد ملفه يُسجَّل تحذيرًا ويُتجاوز، فلا يتعطل تشغيل البرنامج بسبب أيقونة.
+`Main.class::getResourceAsStream` is written in the program itself, so it reads the program's resources even from a
+module that does not open the images package. A size whose file is missing is logged as a warning and skipped, so an
+icon never stops the program from starting.
 
-### 3. أيقونة تطبيق Android
+### 3. Android app icon
 
-من الرسم نفسه، داخل مجلد `res` للتطبيق (تطبيق Flutter مثلًا):
+From the same drawing, into the app's `res` folder (a Flutter app, for example):
 
 ```java
 String res = "android/app/src/main/res";
-IconSet.of(icon)                                      // الأيقونة كاملة: العلامة على خلفيتها
-        .androidLauncher(res)                         // ما قبل Android 8
-        .androidAdaptive(res, mark, TOP, BOTTOM)      // Android 8 فأحدث
+IconSet.of(icon)                                      // the full icon: the mark on its background
+        .androidLauncher(res)                         // before Android 8
+        .androidAdaptive(res, mark, TOP, BOTTOM)      // Android 8 and newer
         .write(appRoot);
 ```
 
-- `androidLauncher` يكتب الأيقونة كاملة بمقاس 48dp في الكثافات الخمس: `mipmap-<density>/ic_launcher.png`.
-- `androidAdaptive` يكتب الأيقونة المتكيفة التي يقصّها المشغّل بشكله (دائرة أو مربع مستدير):
-  العلامة وحدها `mipmap-<density>/ic_launcher_foreground.png`، والخلفية `drawable/ic_launcher_background.xml`
-  (لون واحد، أو لونان من الأعلى إلى الأسفل)، والملف الذي يجمعهما `mipmap-anydpi-v26/ic_launcher.xml`.
-- `mark` رسم ثانٍ: **العلامة بلا خلفية** على مربع شفاف 108dp. المشغّل يعرض الوسط 72 وقد يقصّه إلى دائرة قطرها 66،
-  فتبقى العلامة داخل الـ 66 الوسطى. لو رُسمت الخلفية داخل الصورة لظهرت زواياها داخل القصّ.
-- العلامة نفسها تُعطى أيضًا كطبقة monochrome، وهي التي يلوّنها المشغّل ذو السمات بحسب شكلها فقط.
-- الاسم دائمًا `ic_launcher`، وهو ما يتوقعه Android و Flutter.
+- `androidLauncher` writes the full icon at 48dp in the five densities: `mipmap-<density>/ic_launcher.png`.
+- `androidAdaptive` writes the adaptive icon that the launcher crops to its shape (a circle or a rounded square):
+  the mark alone in `mipmap-<density>/ic_launcher_foreground.png`, the background in `drawable/ic_launcher_background.xml`
+  (one color, or two colors from top to bottom), and the file combining them, `mipmap-anydpi-v26/ic_launcher.xml`.
+- `mark` is a second drawing: **the mark without a background** on a transparent 108dp square. The launcher shows the
+  middle 72 and may crop it to a 66 circle, so the mark stays inside the middle 66. If the background were drawn
+  inside the image, its corners would show inside the crop.
+- The same mark is also given as the monochrome layer, which a themed launcher colors by its shape alone.
+- The name is always `ic_launcher`, which is what Android and Flutter expect.
 
-### 4. الرسم من ملف SVG
+### 4. Drawing from an SVG file
 
-لتطبيق ويب أيقونته ملف SVG: الملف نفسه هو الرسم، وكل مقاس يُرسم منه مباشرة، بلا Playwright ولا متصفح.
+For a web app whose icon is an SVG file: the file itself is the drawing, and each size is drawn from it directly,
+with no Playwright and no browser.
 
 ```java
 IconSet.of(SvgDrawing.of(Path.of("src/main/resources/static/icons/app.svg")))
@@ -331,15 +358,16 @@ IconSet.of(SvgDrawing.of(Path.of("src/main/resources/static/icons/app.svg")))
         .write(projectRoot);
 ```
 
-- `SvgDrawing.of(String)` يأخذ نص SVG مباشرة، وهو المناسب حين تختلف الصيغ: أيقونة بزوايا مستديرة، وأخرى
-  maskable تملأ المربع كله، وثالثة لـ iOS. كل صيغة نص SVG و `IconSet` خاص بها.
-- يُفضَّل أن يحمل الملف `viewBox` مربعًا؛ ما يرسمه داخله يملأ الأيقونة في كل مقاس.
-- تُقرأ الصور المشار إليها بمسار نسبي في `<image href="images/mark.png">`
-  أو `xlink:href` من مجلد ملف SVG. احتفظ بالصور مع الرسم في Git حتى يجدها CI. إذا غابت صورة،
-  يتوقف التوليد و`--check` برسالة تتضمن اسمها. ينطبق هذا على الـCLI و`SvgDrawing.of(Path)`.
-  إذا كان مرجع الصورة مسارًا مطلقًا أو رابط شبكة، يذكر الخطأ ملف الـSVG وقيمة `href` قبل كتابة المخرجات.
-  استخدم مسارًا نسبيًا أو ضمّن الصورة داخل الرسم باستخدام `data:`.
-- **هذا الجزء وحده يحتاج مكتبة أخرى**، تُضاف في مشروعك بجوار app-icons:
+- `SvgDrawing.of(String)` takes SVG text directly, which suits cases where the variants differ: an icon with rounded
+  corners, a maskable one filling the whole square, and a third for iOS. Each variant is its own SVG text and its own
+  `IconSet`.
+- The file should preferably have a square `viewBox`; what it draws inside fills the icon at every size.
+- Images referenced by a relative path in `<image href="images/mark.png">`
+  or `xlink:href` are read from the SVG file's folder. Keep the images with the drawing in Git so CI finds them. If an
+  image is missing, generation and `--check` stop with a message that includes its name. This applies to the CLI and
+  to `SvgDrawing.of(Path)`. If an image reference is an absolute path or a network URL, the error names the SVG file
+  and the `href` value before writing outputs. Use a relative path, or embed the image in the drawing with `data:`.
+- **This part alone needs another library**, added in your project next to app-icons:
 
 ```xml
 <dependency>
@@ -349,39 +377,46 @@ IconSet.of(SvgDrawing.of(Path.of("src/main/resources/static/icons/app.svg")))
 </dependency>
 ```
 
-  ومع التشغيل بـ `java -cp` يُضاف جارها إلى المسار بجوار جار app-icons. من لا يستخدم `SvgDrawing` لا يحتاجها.
-- الناتج لا يطابق لقطة المتصفح بايت ببايت: محرّك الرسم مختلف، فتختلف بكسلات التنعيم على الحواف. في أيقونتين
-  حقيقيتين قورنتا بلقطات Chromium كان متوسط الفرق أقل من درجة لون واحدة من 255 في المقاسات 180 فأكبر، ونحو
-  ثلاث درجات في مقاس 32 حيث الحواف أغلب الصورة.
+  When running with `java -cp`, add its jar to the class path next to the app-icons jar. Programs that do not use
+  `SvgDrawing` do not need it.
+- The output does not match a browser screenshot byte for byte: the rendering engine differs, so anti-aliasing pixels
+  on the edges differ. For two real icons compared with Chromium screenshots, the average difference was under one
+  color level out of 255 at sizes 180 and up, and about three levels at size 32, where edges make up most of the image.
 
-## ما الذي يُكتب
+## What gets written
 
-| الملف | المقاسات | الصيغة |
+| File | Sizes | Format |
 |---|---|---|
-| `.ico` | 16، 20، 24، 32، 40، 48، 64، 96، 128، 256 | 256 بصيغة PNG، والباقي Bitmap ‏32 بت |
-| `.icns` | 32، 64، 128، 256، 512، 1024 | PNG تحت الأنواع `ic11` `ic12` `ic07` `ic08` `ic09` `ic10` |
-| `pngs` | 16، 24، 32، 48، 64، 128، 256 | PNG شفاف |
+| `.ico` | 16, 20, 24, 32, 40, 48, 64, 96, 128, 256 | 256 as PNG, the rest as 32-bit bitmaps |
+| `.icns` | 32, 64, 128, 256, 512, 1024 | PNG under the types `ic11` `ic12` `ic07` `ic08` `ic09` `ic10` |
+| `pngs` | 16, 24, 32, 48, 64, 128, 256 | Transparent PNG |
 
-- مقاسات `.ico` هي ما يطلبه Explorer وشريط المهام والاختصار من تكبير 100% إلى 250%.
-- المقاسات الأصغر من 256 تُخزَّن Bitmap لأن كل أداة تتعامل مع الأيقونات تقرؤها (Inno Setup ومترجم
-  الموارد منها)، بينما PNG داخل `.ico` لا يضمنه إلا Windows نفسه. لذلك الملف أكبر: نحو 150 كيلوبايت.
-- لمن يحتاج تحكمًا أدق: `Ico.encode(frames, pngFrom)` و `Icns.encode(drawing)` يعيدان البايتات مباشرة.
+- The `.ico` sizes are what Explorer, the taskbar and shortcuts request at scaling from 100% to 250%.
+- Sizes below 256 are stored as bitmaps because every tool that handles icons reads them (Inno Setup and the resource
+  compiler among them), while PNG inside `.ico` is guaranteed only by Windows itself. That makes the file larger:
+  about 150 KB.
+- For finer control: `Ico.encode(frames, pngFrom)` and `Icns.encode(drawing)` return the bytes directly.
 
-## نشر إصدار جديد على GitHub
+## Publishing a new release on GitHub
 
-حدّث رقم المشروع في `pom.xml` وروابط الإصدار في هذا الدليل، واحفظ التعديلات في Git. ضع وسمًا
-بصيغة `v<version>` على الـcommit المراد نشره وارفع الوسم إلى GitHub. مثلًا، إذا كان رقم المشروع
-`1.2.3`، استخدم `git tag -a v1.2.3 -m "App Icons v1.2.3"` ثم `git push origin v1.2.3`.
+Update the project version in `pom.xml` and the release links in this guide, and commit the changes. Put a tag
+in the form `v<version>` on the commit to publish and push the tag to GitHub. For example, if the project version is
+`1.2.3`, use `git tag -a v1.2.3 -m "App Icons v1.2.3"` then `git push origin v1.2.3`.
 
-يتحقق الـCI من تطابق الوسم مع رقم المشروع، ويشغّل اختبارات Maven وفحوص Windows وLinux وmacOS.
-عند نجاحها ينشر ملف الـCLI الذي اجتاز الاختبارات ومعه ملف بصمة بالاسم نفسه وامتداد `.sha256`.
-للتحقق من التنزيل على Linux، ضع الملفين في مجلد واحد وشغّل مثلًا `sha256sum -c app-icons-1.2.3-cli.jar.sha256`.
+CI checks that the tag matches the project version, and runs the Maven tests and the Windows, Linux and macOS checks.
+When they pass, it publishes the CLI jar that passed the tests, together with a checksum file of the same name with the
+`.sha256` extension. To verify the download on Linux, put both files in one folder and run, for example,
+`sha256sum -c app-icons-1.2.3-cli.jar.sha256`.
 
-وفي الوقت نفسه يوقّع الـCI المكتبة وينشرها على Maven Central، مستخدمًا الـsecrets `CENTRAL_USERNAME` و`CENTRAL_PASSWORD`
-(token من Central Portal) و`MAVEN_GPG_KEY` و`MAVEN_GPG_PASSPHRASE`. الإصدار المنشور على Central لا يُحذف ولا يُستبدل.
-كل دفع إلى `main` يجرّب التوقيع دون نشر، فيظهر أي خلل في المفتاح قبل وضع الوسم.
+At the same time, CI signs the library and publishes it to Maven Central, using the secrets `CENTRAL_USERNAME` and
+`CENTRAL_PASSWORD` (a Central Portal token), `MAVEN_GPG_KEY` and `MAVEN_GPG_PASSPHRASE`. A release published on Central
+cannot be deleted or replaced. Every push to `main` tries the signing without publishing, so a problem with the key
+shows up before the tag is pushed.
 
-## الرخصة
+When you update the version links, update both `README.md` and `README.ar.md`.
 
-المكتبة مرخّصة بموجب [Apache License 2.0](LICENSE): يمكنك استخدامها ونسخها وتعديلها وتوزيعها، في المشاريع
-المفتوحة والتجارية، بشرط إرفاق نص الرخصة وملف [NOTICE](NOTICE) مع أي نسخة توزّعها، والإشارة إلى الملفات التي عدّلتها.
+## License
+
+The library is licensed under the [Apache License 2.0](LICENSE): you may use, copy, modify and distribute it, in open
+source and commercial projects, provided you include the license text and the [NOTICE](NOTICE) file with any copy you
+distribute, and mark the files you changed.
