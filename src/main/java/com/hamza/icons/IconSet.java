@@ -25,7 +25,8 @@ import java.util.function.Supplier;
  * }</pre>
  *
  * An Android app's launcher icon is written the same way, into its {@code res} folder: see
- * {@link #androidLauncher(String)} and {@link #androidAdaptive(String, IconDrawing, Color, Color)}.
+ * {@link #androidLauncher(String)} and {@link #androidAdaptive(String, IconDrawing, Color, Color)}. So is an iOS
+ * app's icon, into its asset catalog: see {@link #iosAppIcon(String, Color)}.
  *
  * The files are meant to be committed; the program that draws them runs only when the icon changes.
  */
@@ -152,6 +153,31 @@ public final class IconSet {
         return this;
     }
 
+    /** An iOS app's icon on white; see {@link #iosAppIcon(String, Color)}. */
+    public IconSet iosAppIcon(String appiconset) {
+        return iosAppIcon(appiconset, Color.WHITE);
+    }
+
+    /**
+     * An iOS app's icon as Xcode 14 and later take it: {@code AppIcon-1024.png}, from which Xcode makes every other
+     * size, and the {@code Contents.json} that names it. The image is the whole drawing on an opaque background, since
+     * the App Store refuses an app icon with transparency; iOS rounds the corners itself.
+     *
+     * <p>The set's {@code Contents.json} is replaced. Files it named before, such as an older icon's separate sizes,
+     * stay in the folder, and Xcode warns about each until it is deleted.
+     *
+     * @param appiconset the app icon set in the app's asset catalog: {@code ios/Runner/Assets.xcassets/AppIcon.appiconset}
+     * @param background the colour behind the drawing, where it is transparent
+     */
+    public IconSet iosAppIcon(String appiconset, Color background) {
+        Objects.requireNonNull(appiconset, "appiconset");
+        checkOpaqueBackground(background);
+        file(XcodeIcon.path(appiconset, XcodeIcon.IMAGE),
+                () -> Images.opaquePng(drawing, XcodeIcon.SIZE, XcodeIcon.SIZE, background));
+        return file(XcodeIcon.path(appiconset, XcodeIcon.CONTENTS),
+                () -> XcodeIcon.CONTENTS_JSON.getBytes(StandardCharsets.UTF_8));
+    }
+
     /**
      * Adds web and maskable icons, an Apple touch icon, a {@code favicon.ico}, and a manifest rooted at the output
      * directory.
@@ -211,7 +237,7 @@ public final class IconSet {
 
     private static void checkOpaqueBackground(Color background) {
         if (Objects.requireNonNull(background, "background").getAlpha() != 255) {
-            throw new IllegalArgumentException("The PWA icon background must be opaque");
+            throw new IllegalArgumentException("The icon background must be opaque");
         }
     }
 

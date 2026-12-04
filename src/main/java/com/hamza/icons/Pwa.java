@@ -1,8 +1,6 @@
 package com.hamza.icons;
 
 import java.awt.Color;
-import java.awt.Graphics2D;
-import java.awt.image.BufferedImage;
 import java.util.Locale;
 
 final class Pwa {
@@ -16,25 +14,11 @@ final class Pwa {
         // Fit the entire square drawing inside the maskable safe circle (diameter = 80%).
         // An even side centers the mark on whole pixels in our even-sized output.
         int safeSide = 2 * (int) Math.floor(0.4 * size / Math.sqrt(2));
-        return opaquePng(drawing, size, safeSide, background);
+        return Images.opaquePng(drawing, size, safeSide, background);
     }
 
     static byte[] appleTouchPng(IconDrawing drawing, Color background) {
-        return opaquePng(drawing, 180, 180, background);
-    }
-
-    private static byte[] opaquePng(IconDrawing drawing, int size, int markSize, Color background) {
-        BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_RGB);
-        Graphics2D g = image.createGraphics();
-        try {
-            g.setColor(background);
-            g.fillRect(0, 0, size, size);
-            int inset = (size - markSize) / 2;
-            g.drawImage(drawing.render(markSize), inset, inset, null);
-        } finally {
-            g.dispose();
-        }
-        return Images.png(image);
+        return Images.opaquePng(drawing, 180, 180, background);
     }
 
     static String icon(String file, int size, String purpose) {
