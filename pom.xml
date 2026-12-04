@@ -8,7 +8,7 @@
          JitPack still serves the same build as com.github.MohamedSalah-13:app-icons:<tag>. -->
     <groupId>io.github.mohamedsalah-13</groupId>
     <artifactId>app-icons</artifactId>
-    <version>0.13.0</version>
+    <version>0.14.0</version>
     <packaging>jar</packaging>
     <name>App Icons</name>
     <description>Writes a program's icon files (.ico, .icns, PNG sets) from one drawing, and loads them into JavaFX windows.</description>
